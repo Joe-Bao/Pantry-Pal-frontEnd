@@ -32,7 +32,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [isLoggedIn, segments]);
 
   const login = async (email: string, password: string) => {
-    // Here you would typically make an API call to validate credentials
+    // make an API call to validate credentials
     await SecureStore.setItemAsync('userToken', 'dummy-auth-token');
     setIsLoggedIn(true);
   };
