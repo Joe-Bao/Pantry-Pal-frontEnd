@@ -1,9 +1,12 @@
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import CustomHeader from '../../components/CustomHeader';
 
 export default function TabLayout() {
   return (
-    <Tabs>
+    <Tabs screenOptions={({ route }) => ({
+      header: ({ options }) => <CustomHeader title={options.title || route.name} />,
+    })}>
       <Tabs.Screen
         name="index"
         options={{
@@ -30,6 +33,13 @@ export default function TabLayout() {
         options={{
           title: 'Recipes',
           tabBarIcon: ({ color }) => <Ionicons name="book" size={24} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="(stack)"
+        options={{
+          href: null,
+          headerShown: false,
         }}
       />
     </Tabs>
