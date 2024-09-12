@@ -5,6 +5,8 @@ import { useRouter, useSegments } from 'expo-router';
 type User = {
   username: string;
   // Add other user properties as needed
+  // id: number;
+  // email: string;
 };
 
 type AuthContextType = {
@@ -39,7 +41,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const checkLoginState = async () => {
     const token = await SecureStore.getItemAsync('userToken');
     if (token) {
-      // Here, you should validate the token with your backend
+      // Here validate the token with backend
       // For now, we'll assume it's valid if it exists
       setIsLoggedIn(true);
       setUser({ username: 'DemoUser' }); // Replace with actual user data
@@ -61,6 +63,30 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       throw error; // Rethrow the error so it can be caught in the login component
     }
   };
+
+  // const login = async (email: string, password: string) => {
+  //   try {
+  //     const response = await fetch('https://your-api-url.com/api/auth/login/', {
+  //       method: 'POST',
+  //       headers: {
+  //         'Content-Type': 'application/json',
+  //       },
+  //       body: JSON.stringify({ email, password }),
+  //     });
+
+  //     if (!response.ok) {
+  //       throw new Error('Login failed');
+  //     }
+
+  //     const data = await response.json();
+  //     await SecureStore.setItemAsync('userToken', data.token);
+  //     setIsLoggedIn(true);
+  //     setUser(data.user);
+  //   } catch (error) {
+  //     console.error('Login failed:', error);
+  //     throw error;
+  //   }
+  // };
 
   const logout = async () => {
     try {
