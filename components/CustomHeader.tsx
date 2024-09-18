@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { useAuth } from '../app/AuthContext'; // Adjust this import path as needed
+import { useAuth } from '../app/AuthContext';
 
 const SAGE_GREEN = '#8FBC8F';
 const TEXT_COLOR = '#000000';
