@@ -1,8 +1,15 @@
-import React, { useState } from 'react';
-import { View, Text, FlatList, TouchableOpacity, SafeAreaView, ScrollView } from 'react-native';
-import { useRouter } from 'expo-router';
+import React, { useState } from "react";
+import {
+  View,
+  Text,
+  FlatList,
+  TouchableOpacity,
+  SafeAreaView,
+  ScrollView,
+} from "react-native";
+import { useRouter } from "expo-router";
 import CustomButton from "@/components/CustomButton";
-
+import FormField from "@/components/FormField";
 
 // Define an interface for the list item
 interface ListItem {
@@ -12,21 +19,32 @@ interface ListItem {
 
 // Mock data for demonstration
 const initialLists: ListItem[] = [
-  { id: '1', title: 'Groceries' },
-  { id: '2', title: 'Holiday Shopping' },
+  { id: "1", title: "Groceries" },
+  { id: "2", title: "Holiday Shopping" },
 ];
 
 export default function Lists() {
-  const [lists, setLists] = useState(initialLists); // Manage list state
+  const [lists, setLists] = useState(initialLists);
+  const [newListName, setNewListName] = useState("");
+  const [error, setError] = useState(""); // For validation errors
   const router = useRouter();
 
   // Handle adding a new list
   const handleAddList = () => {
+    if (!newListName.trim()) {
+      setError("Please enter a valid list name."); // Show error if the input is empty
+      return;
+    }
+
     const newList = {
       id: (lists.length + 1).toString(),
-      title: `New List ${lists.length + 1}`,
+      // title: `New List ${lists.length + 1}`,
+      title: newListName.trim(),
     };
     setLists([...lists, newList]);
+    // Clear name and errors
+    setNewListName(""); 
+    setError("");
   };
 
   // Handle deleting a list
@@ -64,9 +82,19 @@ export default function Lists() {
 
   return (
     <View className="bg-highlight-25 w-full h-full">
-      <ScrollView>
-        <View className="flex-1 p-4">
+      <View className="flex-1 p-4">
           <Text className="text-2xl font-pbold mb-4">Shopping Lists</Text>
+
+          <FormField
+            title="New List Name"
+            value={newListName}
+            handleChangeText={setNewListName} // Update the list name state
+            placeholder="Enter list name"
+            otherStyles="mb-4"
+          />
+
+          {/* Show error message if list name is invalid */}
+          {error ? <Text className="text-red-500 mb-4">{error}</Text> : null}
 
           <CustomButton
             title="Add New List"
@@ -80,8 +108,7 @@ export default function Lists() {
             keyExtractor={(item) => item.id}
             contentContainerStyle={{ paddingBottom: 20 }} // Add padding at bottom
           />
-        </View>
-      </ScrollView>
+      </View>
     </View>
 
     // <View style={{ flex: 1 }}>
