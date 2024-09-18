@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import {
   View,
-  TextInput,
   TouchableOpacity,
   StyleSheet,
   Text,
@@ -96,7 +95,8 @@ export default function Login() {
           ) : null}
         </View>
       </ScrollView>
-      {/* <View style={styles.formContainer}>
+      {/* 
+      <View style={styles.formContainer}>
         <Text style={styles.title}>Login to your WasteWarrior Account</Text>
         <TextInput
           style={styles.input}
@@ -125,70 +125,70 @@ export default function Login() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: "#f5f5f5",
-  },
-  formContainer: {
-    width: "80%",
-    maxWidth: 400,
-    backgroundColor: "white",
-    padding: 20,
-    borderRadius: 10,
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    elevation: 5,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: "bold",
-    marginBottom: 20,
-    textAlign: "center",
-  },
-  input: {
-    height: 50,
-    borderColor: "#ddd",
-    borderWidth: 1,
-    marginBottom: 15,
-    padding: 10,
-    borderRadius: 5,
-  },
-  button: {
-    backgroundColor: "#8FBC8F", // Sage Green to match the header
-    padding: 15,
-    borderRadius: 5,
-    alignItems: "center",
-    marginBottom: 10,
-  },
-  buttonText: {
-    color: "white",
-    fontSize: 18,
-    fontWeight: "bold",
-  },
-  registerButton: {
-    backgroundColor: "transparent",
-    padding: 15,
-    borderRadius: 5,
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "#8FBC8F",
-  },
-  registerButtonText: {
-    color: "#8FBC8F",
-    fontSize: 18,
-    fontWeight: "bold",
-  },
-  error: {
-    color: "red",
-    marginTop: 10,
-    textAlign: "center",
-  },
-});
+// const styles = StyleSheet.create({
+//   container: {
+//     flex: 1,
+//     justifyContent: "center",
+//     alignItems: "center",
+//     backgroundColor: "#f5f5f5",
+//   },
+//   formContainer: {
+//     width: "80%",
+//     maxWidth: 400,
+//     backgroundColor: "white",
+//     padding: 20,
+//     borderRadius: 10,
+//     shadowColor: "#000",
+//     shadowOffset: {
+//       width: 0,
+//       height: 2,
+//     },
+//     shadowOpacity: 0.25,
+//     shadowRadius: 3.84,
+//     elevation: 5,
+//   },
+//   title: {
+//     fontSize: 24,
+//     fontWeight: "bold",
+//     marginBottom: 20,
+//     textAlign: "center",
+//   },
+//   input: {
+//     height: 50,
+//     borderColor: "#ddd",
+//     borderWidth: 1,
+//     marginBottom: 15,
+//     padding: 10,
+//     borderRadius: 5,
+//   },
+//   button: {
+//     backgroundColor: "#8FBC8F", // Sage Green to match the header
+//     padding: 15,
+//     borderRadius: 5,
+//     alignItems: "center",
+//     marginBottom: 10,
+//   },
+//   buttonText: {
+//     color: "white",
+//     fontSize: 18,
+//     fontWeight: "bold",
+//   },
+//   registerButton: {
+//     backgroundColor: "transparent",
+//     padding: 15,
+//     borderRadius: 5,
+//     alignItems: "center",
+//     borderWidth: 1,
+//     borderColor: "#8FBC8F",
+//   },
+//   registerButtonText: {
+//     color: "#8FBC8F",
+//     fontSize: 18,
+//     fontWeight: "bold",
+//   },
+//   error: {
+//     color: "red",
+//     marginTop: 10,
+//     textAlign: "center",
+//   },
+// });
