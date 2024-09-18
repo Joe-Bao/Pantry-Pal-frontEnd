@@ -1,31 +1,102 @@
-import React, { useState } from 'react';
-import { View, TextInput, TouchableOpacity, StyleSheet, Text } from 'react-native';
-import { useAuth } from '../AuthContext';
-import { useRouter } from 'expo-router';
+import React, { useState } from "react";
+import {
+  View,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  Text,
+  SafeAreaView,
+  ScrollView,
+  Image,
+} from "react-native";
+import { useAuth } from "../AuthContext";
+import { useRouter } from "expo-router";
+import { images } from "@/constants";
+import FormField from "@/components/FormField";
+import CustomButton from "@/components/CustomButton";
 
 export default function Login() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
   const { login } = useAuth();
   const router = useRouter();
+
+  const [isSubmitting, setIsSubmitting] = useState(false); // State for button loading
 
   const handleLogin = async () => {
     try {
       await login(email, password);
-      setError('');
+      setError("");
     } catch (err) {
-      setError('Login failed. Please try again.');
+      setError("Login failed. Please try again.");
     }
   };
 
   const navigateToRegister = () => {
-    router.push('/(auth)/register');
+    router.push("/(auth)/register");
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.formContainer}>
+    // <View style={styles.container}>
+    <SafeAreaView className="bg-highlight-25 h-full flex justify-center items-center">
+      <ScrollView
+        contentContainerStyle={{ flexGrow: 1, justifyContent: "center" }}
+      >
+        <View className="w-full justify-center h-full px-4 my-6">
+          <Image
+            source={images.tlogo}
+            resizeMode="contain"
+            className="w-[320px] h-[205px]"
+          />
+
+          <Text className="text-2xl text-primary font-psemibold mt-5">
+            Log In to Pantry Pal
+          </Text>
+
+          <FormField
+            title="Email"
+            value={email}
+            handleChangeText={setEmail}
+            placeholder="Email"
+            keyboardType="email-address"
+            otherStyles="mt-7"
+          />
+
+          {/* Password FormField */}
+          <FormField
+            title="Password"
+            value={password}
+            handleChangeText={setPassword}
+            placeholder="Password"
+            otherStyles="mt-7"
+          />
+
+          {/* CustomButton for login */}
+          <CustomButton
+            title="Log In"
+            handlePress={handleLogin} // Using the handleLogin function
+            containerStyles="mt-7"
+            isLoading={isSubmitting} // Pass loading state to CustomButton
+          />
+
+          <View className="flex justify-center pt-5 flex-row gap-2">
+            <Text className="text-base text-secondary font-pregular">
+              Don't have an account?
+            </Text>
+            <TouchableOpacity onPress={navigateToRegister}>
+              <Text className="text-base font-psemibold text-highlight-100">
+                Register here
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          {error ? (
+            <Text className="text-red-500 text-center mt-4">{error}</Text>
+          ) : null}
+        </View>
+      </ScrollView>
+      {/* <View style={styles.formContainer}>
         <Text style={styles.title}>Login to your WasteWarrior Account</Text>
         <TextInput
           style={styles.input}
@@ -49,22 +120,22 @@ export default function Login() {
           <Text style={styles.registerButtonText}>Register</Text>
         </TouchableOpacity>
         {error ? <Text style={styles.error}>{error}</Text> : null}
-      </View>
-    </View>
+      </View> */}
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#f5f5f5',
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#f5f5f5",
   },
   formContainer: {
-    width: '80%',
+    width: "80%",
     maxWidth: 400,
-    backgroundColor: 'white',
+    backgroundColor: "white",
     padding: 20,
     borderRadius: 10,
     shadowColor: "#000",
@@ -78,46 +149,46 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 24,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     marginBottom: 20,
-    textAlign: 'center',
+    textAlign: "center",
   },
   input: {
     height: 50,
-    borderColor: '#ddd',
+    borderColor: "#ddd",
     borderWidth: 1,
     marginBottom: 15,
     padding: 10,
     borderRadius: 5,
   },
   button: {
-    backgroundColor: '#8FBC8F', // Sage Green to match the header
+    backgroundColor: "#8FBC8F", // Sage Green to match the header
     padding: 15,
     borderRadius: 5,
-    alignItems: 'center',
+    alignItems: "center",
     marginBottom: 10,
   },
   buttonText: {
-    color: 'white',
+    color: "white",
     fontSize: 18,
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
   registerButton: {
-    backgroundColor: 'transparent',
+    backgroundColor: "transparent",
     padding: 15,
     borderRadius: 5,
-    alignItems: 'center',
+    alignItems: "center",
     borderWidth: 1,
-    borderColor: '#8FBC8F',
+    borderColor: "#8FBC8F",
   },
   registerButtonText: {
-    color: '#8FBC8F',
+    color: "#8FBC8F",
     fontSize: 18,
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
   error: {
-    color: 'red',
+    color: "red",
     marginTop: 10,
-    textAlign: 'center',
+    textAlign: "center",
   },
 });
