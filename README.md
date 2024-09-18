@@ -48,3 +48,45 @@ Join our community of developers creating universal apps.
 
 - [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
 - [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+
+
+## Setting up NativeWind for styling
+
+1. Install NativeWind
+
+    ```bash
+    npm install nativewind
+    npm install --save-dev tailwindcss@3.3.2
+    ```
+
+2. Setup Tailwind CSS
+
+    ```bash
+    npx tailwindcss init
+    ```
+
+3. Change tailwind.config.js
+
+    In 'module.exports', add this in content:
+
+    ```bash
+    content: ["./app/**/*.{js,jsx,ts,tsx}", "./components/**/*.{js,jsx,ts,tsx}"],
+    ```
+
+4. Add Babel plugin in babel.config.js adter presets
+
+    ```bash
+    plugins: ["nativewind/babel"]
+    ```
+
+## Assets
+
+Using expo vector icons for navigation icons
+
+## Others
+
+Sometimes NativeViewGestureHandler is a common error so make sure you have it installed
+
+    ```bash
+    npm install react-native-gesture-handler
+    ```
