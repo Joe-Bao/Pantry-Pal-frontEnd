@@ -1,57 +1,42 @@
 import React from 'react';
-import { View, Text, FlatList, StyleSheet } from 'react-native';
+import { View, Text, FlatList } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 
-// Dummy data
 const dummyRecipes = [
   { id: '1', name: 'Pasta Primavera', ingredients: 5, time: '30 mins' },
   { id: '2', name: 'Vegetable Stir Fry', ingredients: 7, time: '25 mins' },
   { id: '3', name: 'Tomato Soup', ingredients: 4, time: '20 mins' },
+  // Add more recipes as needed
 ];
 
 const IndexRecipes = () => {
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Suggested Recipes</Text>
+    <View className="flex-1 bg-highlight-25 rounded-lg shadow-md">
       <FlatList
+        ListHeaderComponent={
+          <Text className="text-xl font-pbold text-primary p-4">Suggested Recipes</Text>
+        }
         data={dummyRecipes}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
-          <View style={styles.recipeItem}>
-            <Text style={styles.recipeName}>{item.name}</Text>
-            <Text style={styles.recipeDetails}>{item.ingredients} ingredients • {item.time}</Text>
+          <View className="bg-white p-3 mx-4 mb-3 rounded-md shadow-sm">
+            <Text className="text-base font-psemibold text-primary mb-2">{item.name}</Text>
+            <View className="flex-row justify-between">
+              <View className="flex-row items-center">
+                <Ionicons name="restaurant-outline" size={16} color="#548C2F" style={{ marginRight: 4 }} />
+                <Text className="text-sm font-pmedium text-secondary">{item.ingredients} ingredients</Text>
+              </View>
+              <View className="flex-row items-center">
+                <Ionicons name="time-outline" size={16} color="#548C2F" style={{ marginRight: 4 }} />
+                <Text className="text-sm font-pmedium text-secondary">{item.time}</Text>
+              </View>
+            </View>
           </View>
         )}
+        contentContainerStyle={{ paddingBottom: 16 }}
       />
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#FFFFE6', // Light yellow
-    padding: 10,
-    borderRadius: 10,
-    marginTop: 5,
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    marginBottom: 10,
-  },
-  recipeItem: {
-    padding: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: '#ccc',
-  },
-  recipeName: {
-    fontSize: 16,
-    fontWeight: 'bold',
-  },
-  recipeDetails: {
-    fontSize: 14,
-    color: '#666',
-  },
-});
 
 export default IndexRecipes;
