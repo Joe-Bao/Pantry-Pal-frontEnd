@@ -52,7 +52,7 @@ export default function Register() {
       setError("");
     } catch (err) {
       setError("Sign up failed. Please try again.");
-      setIsSubmitting(false); // Stop loading if error 
+      setIsSubmitting(false); // Stop loading if error
     }
   };
 
@@ -64,6 +64,7 @@ export default function Register() {
     <SafeAreaView className="bg-highlight-25 h-full flex justify-center items-center">
       <ScrollView
         contentContainerStyle={{ flexGrow: 1, justifyContent: "center" }}
+        showsVerticalScrollIndicator={false}
       >
         <View className="w-full justify-center h-full px-4 my-6">
           <Image

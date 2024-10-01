@@ -7,10 +7,12 @@ module.exports = {
         primary: "#104911",
         secondary: {
           DEFAULT: "#548C2F",
+          25: "#c0d05c", // Lighter green
           50: "#aab03c", // GREEN
         },
         highlight: {
           DEFAULT: "#FFD449", // YELLOW GOLDY
+          10: "#fffff0", // LIGHTER THAN ECRU
           25: "#fff7dc", // ECRU COLOUR
           100: "#F9A620", // ORANGE
         },

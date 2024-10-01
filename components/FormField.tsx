@@ -30,7 +30,7 @@ const FormField: React.FC<FormFieldProps> = ({
     <View className={`space-y-2 ${otherStyles}`}>
       <Text className="text-base text-secondary font-pmedium">{title}</Text>
 
-      <View className="border-2 border-secondary-50 w-full h-14 bg-gray-50 rounded-2xl focus:border-primary items-center flex-row">
+      <View className="border-2 border-secondary-50 w-full h-14 bg-highlight-10 rounded-2xl focus:border-primary items-center flex-row">
         <TextInput
           className="flex-1 text-black font-psemibold text-base px-2"
           value={value}

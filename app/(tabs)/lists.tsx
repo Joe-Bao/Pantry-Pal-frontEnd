@@ -43,7 +43,7 @@ export default function Lists() {
     };
     setLists([...lists, newList]);
     // Clear name and errors
-    setNewListName(""); 
+    setNewListName("");
     setError("");
   };
 
@@ -63,7 +63,7 @@ export default function Lists() {
 
   // Handle rendering each list item
   const renderItem = ({ item }: { item: ListItem }) => (
-    <View key={item.id} className="mb-4 p-4 bg-gray-100 rounded-lg">
+    <View key={item.id} className="mb-4 p-4 bg-secondary-25 rounded-lg">
       <TouchableOpacity
         style={{
           flexDirection: "row",
@@ -81,33 +81,34 @@ export default function Lists() {
   );
 
   return (
-    <View className="bg-highlight-25 w-full h-full">
+    <View className=" w-full h-full">
       <View className="flex-1 p-4">
-          <Text className="text-2xl font-pbold mb-4">Shopping Lists</Text>
+        <Text className="text-2xl font-pbold mb-4">Shopping Lists</Text>
 
+        <FlatList
+          data={lists}
+          renderItem={renderItem}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={{ paddingBottom: 20 }} // Add padding at bottom
+        />
+
+        <View className="flex-row items-center mb-4">
           <FormField
             title="New List Name"
             value={newListName}
             handleChangeText={setNewListName} // Update the list name state
             placeholder="Enter list name"
-            otherStyles="mb-4"
+            otherStyles="flex-1 mr-2"
           />
-
-          {/* Show error message if list name is invalid */}
-          {error ? <Text className="text-red-500 mb-4">{error}</Text> : null}
 
           <CustomButton
             title="Add New List"
             handlePress={handleAddList}
-            containerStyles="mb-4"
+            containerStyles="py-2 px-4 mt-8"
           />
-
-          <FlatList
-            data={lists}
-            renderItem={renderItem}
-            keyExtractor={(item) => item.id}
-            contentContainerStyle={{ paddingBottom: 20 }} // Add padding at bottom
-          />
+        </View>
+        {/* Show error message if list name is invalid */}
+        {error ? <Text className="text-red-500 mb-4">{error}</Text> : null}
       </View>
     </View>
 
