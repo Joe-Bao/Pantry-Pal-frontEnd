@@ -1,13 +1,8 @@
 import React, { useState } from "react";
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  TextInput,
-  FlatList,
-} from "react-native";
+import { View, Text, FlatList } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import FormField from "@/components/FormField";
+import CustomButton from "@/components/CustomButton";
 
 interface ListItem {
   id: string;
@@ -67,19 +62,19 @@ export default function ListDetails() {
         otherStyles="mb-4"
       />
 
-      <TouchableOpacity
-        onPress={handleAddItem}
-        className="py-3 px-5 bg-highlight-100 rounded-lg mb-4"
-      >
-        <Text className="text-white text-center">Add Item</Text>
-      </TouchableOpacity>
+      <CustomButton
+        title="Add Item"
+        handlePress={handleAddItem}
+        containerStyles="py-3 px-5 mb-4"
+        textStyles="text-white"
+      />
 
-      <TouchableOpacity
-        onPress={() => router.push(`/(tabs)/lists`)}
-        className="py-3 px-5 bg-secondary rounded-lg"
-      >
-        <Text className="text-white text-center">Back to Lists</Text>
-      </TouchableOpacity>
+      <CustomButton
+        title="Back to Lists"
+        handlePress={() => router.push(`/(tabs)/lists`)}
+        containerStyles="py-3 px-5 bg-secondary"
+        textStyles="text-white"
+      />
     </View>
   );
 }
