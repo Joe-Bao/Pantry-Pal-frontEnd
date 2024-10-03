@@ -203,28 +203,32 @@ export default function ListDetails() {
 
   // Render each item in the list
   const renderItem = ({ item }: { item: ListItem }) => (
-    <View className="p-4 bg-secondary-25 rounded-lg mb-4">
+    <View className="p-4 bg-secondary-25 rounded-lg mb-4 flex-row items-center">
       {/* Checkbox */}
-      <TouchableOpacity
-        onPress={() => handleDeleteItem(item.id)}
-        className="mr-4"
-        style={{
-          width: 24,
-          height: 24,
-          borderRadius: 5,
-          borderWidth: 2,
-          borderColor: "green",
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
-        {/* Simulating a checkmark when pressed */}
-        <Text className="text-black">✓</Text>
-      </TouchableOpacity>
+      <View>
+        <TouchableOpacity
+          onPress={() => handleDeleteItem(item.id)}
+          className="mr-4"
+          style={{
+            width: 24,
+            height: 24,
+            borderRadius: 5,
+            borderWidth: 2,
+            borderColor: "green",
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          {/* Simulating a checkmark when pressed */}
+          <Text className="text-black">✓</Text>
+        </TouchableOpacity>
+      </View>
 
-      <Text className="text-lg font-pregular">{item.name}</Text>
-      <Text className="text-sm text-gray-500">Category: {item.category}</Text>
-      <Text className="text-sm text-gray-500">
+      <View>
+        <Text className="text-lg font-pregular">{item.name}</Text>
+        <Text className="text-sm text-gray-500">Category: {item.category}</Text>
+      </View>
+      <Text className="text-sm text-gray-500 ml-auto">
         Price: ${item.price.toFixed(2)}
       </Text>
     </View>
@@ -293,7 +297,7 @@ export default function ListDetails() {
             <CustomButton
               title="Add Item"
               handlePress={handleAddItem}
-              containerStyles="py-1 px-4 mt-2"
+              containerStyles="py-0 px-4 mt-7"
             />
           </View>
 
