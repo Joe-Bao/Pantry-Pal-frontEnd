@@ -6,6 +6,8 @@ import {
   TouchableOpacity,
   SafeAreaView,
   ScrollView,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import { useRouter } from "expo-router";
 import CustomButton from "@/components/CustomButton";
@@ -52,18 +54,9 @@ export default function Lists() {
     setLists(lists.filter((list) => list.id !== id));
   };
 
-  // const renderItem = ({ item }: { item: ListItem }) => (
-  //   <TouchableOpacity
-  //     style={{ padding: 16, borderBottomWidth: 1, borderBottomColor: "#ccc" }}
-  //     onPress={() => router.push(`/(stack)/list?id=${item.id}`)}
-  //   >
-  //     <Text>{item.title}</Text>
-  //   </TouchableOpacity>
-  // );
-
   // Handle rendering each list item
   const renderItem = ({ item }: { item: ListItem }) => (
-    <View key={item.id} className="mb-4 p-4 bg-secondary-25 rounded-lg">
+    <View key={item.id} className="mb-4 p-4 bg-highlight rounded-lg">
       <TouchableOpacity
         style={{
           flexDirection: "row",
@@ -80,44 +73,81 @@ export default function Lists() {
     </View>
   );
 
-  return (
-    <View className=" w-full h-full">
-      <View className="flex-1 p-4">
-        <Text className="text-2xl font-pbold mb-4">Shopping Lists</Text>
+  //   return (
+  //     <View className=" w-full h-full">
+  //       <View className="flex-1 p-4">
+  //         <Text className="text-2xl font-pbold mb-4">Shopping Lists</Text>
 
+  //         <FlatList
+  //           data={lists}
+  //           renderItem={renderItem}
+  //           keyExtractor={(item) => item.id}
+  //           contentContainerStyle={{ paddingBottom: 20 }}
+  //         />
+
+  //         <View className="flex-row items-center mb-4">
+  //           <FormField
+  //             title="New List Name"
+  //             value={newListName}
+  //             handleChangeText={setNewListName} // Update the list name state
+  //             placeholder="Enter list name"
+  //             otherStyles="flex-1 mr-2"
+  //             inputboxStyle="bg-secondary/20"
+  //           />
+
+  //           <CustomButton
+  //             title="Add New List"
+  //             handlePress={handleAddList}
+  //             containerStyles="py-2 px-4 mt-8"
+  //           />
+  //         </View>
+  //         {/* Show error message if list name is invalid */}
+  //         {error ? <Text className="text-red-500 mb-4">{error}</Text> : null}
+  //       </View>
+  //     </View>
+  //   );
+  // }
+
+  return (
+    <View style={{ flex: 1 }}>
+      <View className="p-4">
+        <Text className="text-2xl font-pbold mb-4">Shopping Lists</Text>
+      </View>
+
+      <View style={{ flex: 1 }}>
         <FlatList
           data={lists}
           renderItem={renderItem}
           keyExtractor={(item) => item.id}
-          contentContainerStyle={{ paddingBottom: 20 }} // Add padding at bottom
+          contentContainerStyle={{ paddingHorizontal: 16 }}
+          keyboardShouldPersistTaps="handled"
         />
-
-        <View className="flex-row items-center mb-4">
-          <FormField
-            title="New List Name"
-            value={newListName}
-            handleChangeText={setNewListName} // Update the list name state
-            placeholder="Enter list name"
-            otherStyles="flex-1 mr-2"
-          />
-
-          <CustomButton
-            title="Add New List"
-            handlePress={handleAddList}
-            containerStyles="py-2 px-4 mt-8"
-          />
-        </View>
-        {/* Show error message if list name is invalid */}
-        {error ? <Text className="text-red-500 mb-4">{error}</Text> : null}
       </View>
-    </View>
 
-    // <View style={{ flex: 1 }}>
-    //   <FlatList
-    //     data={initialLists}
-    //     renderItem={renderItem}
-    //     keyExtractor={(item) => item.id}
-    //   />
-    // </View>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+      >
+        <View className="px-4">
+          <View className="flex-row items-center mb-4">
+            <FormField
+              title="New List Name"
+              value={newListName}
+              handleChangeText={setNewListName}
+              placeholder="Enter list name"
+              otherStyles="flex-1 mr-2"
+              inputboxStyle="bg-secondary/20"
+            />
+
+            <CustomButton
+              title="Add New List"
+              handlePress={handleAddList}
+              containerStyles="py-2 px-4 mt-8"
+            />
+          </View>
+
+          {error ? <Text className="text-red-500 mb-4">{error}</Text> : null}
+        </View>
+      </KeyboardAvoidingView>
+    </View>
   );
 }
