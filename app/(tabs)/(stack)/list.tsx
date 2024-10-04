@@ -130,17 +130,12 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import FormField from "@/components/FormField";
 import CustomButton from "@/components/CustomButton";
 
-// Define an interface for the list item
-interface Lists {
-  id: string;
-  title: string;
-}
-
 interface ListItem {
   id: string;
   name: string;
   category: string;
   price: number;
+  expiry?: number;
 }
 
 // Create a Map to store the lists and their items
@@ -210,8 +205,8 @@ export default function ListDetails() {
           onPress={() => handleDeleteItem(item.id)}
           className="mr-4"
           style={{
-            width: 24,
-            height: 24,
+            width: 40,
+            height: 40,
             borderRadius: 5,
             borderWidth: 2,
             borderColor: "green",
