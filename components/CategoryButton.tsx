@@ -5,7 +5,11 @@ interface CategoryButtonProps {
   category: {
     id: string;
     title: string;
-    items: string[];
+    items: {
+      name: string;
+      expiry: number;
+      current: number;
+    }[];
   };
   isExpanded: boolean;
   onPress: () => void;

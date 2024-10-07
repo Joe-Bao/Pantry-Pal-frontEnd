@@ -2,6 +2,7 @@ import { SplashScreen, Stack } from "expo-router";
 import { AuthProvider, useAuth } from "./AuthContext";
 import { useEffect } from "react";
 import { useFonts } from "expo-font";
+import { NavigationContainer } from "@react-navigation/native";
 
 function RootLayoutNav() {
   const [fontsLoaded, error] = useFonts({

@@ -1,70 +1,3 @@
-// import { View, Text, ScrollView } from "react-native";
-// import React, { useState } from "react";
-// import { SafeAreaView } from "react-native-safe-area-context";
-// import CategoryButton from "@/components/CategoryButton";
-
-// const categoriesData = [
-//   {
-//     id: "1",
-//     title: "Fruits",
-//     items: ["Apples", "Bananas", "Oranges"],
-//   },
-//   {
-//     id: "2",
-//     title: "Vegetables",
-//     items: ["Carrots", "Broccoli", "Spinach"],
-//   },
-//   {
-//     id: "3",
-//     title: "Grains",
-//     items: ["Rice", "Pasta", "Oats"],
-//   },
-// ];
-
-// export default function PantryPage() {
-//   // State to keep track of which category is expanded
-//   const [expandedCategories, setExpandedCategories] = useState<
-//     Record<string, boolean>
-//   >({});
-
-//   // Function to handle toggling the category view
-//   const handleToggleCategory = (categoryId: string) => {
-//     setExpandedCategories((prevState) => ({
-//       ...prevState,
-//       [categoryId]: !prevState[categoryId],
-//     }));
-//   };
-
-//   return (
-//     <SafeAreaView className="flex-1 p-4">
-//       <ScrollView>
-//         {/* Map through categoriesData to render each category */}
-//         {categoriesData.map((category) => (
-//           <View key={category.id} className="mb-4">
-//             {/* Use CategoryButton component */}
-//             <CategoryButton
-//               category={category}
-//               isExpanded={expandedCategories[category.id] || false}
-//               onPress={() => handleToggleCategory(category.id)}
-//             />
-//             {/* Conditionally render items if this category is expanded */}
-//             {expandedCategories[category.id] && (
-//               <View className="mt-2 p-4 bg-gray-100 rounded-lg">
-//                 {/* Map through items in the expanded category to display them */}
-//                 {category.items.map((item, index) => (
-//                   <Text key={index} className="text-base text-gray-700">
-//                     - {item}
-//                   </Text>
-//                 ))}
-//               </View>
-//             )}
-//           </View>
-//         ))}
-//       </ScrollView>
-//     </SafeAreaView>
-//   );
-// }
-
 import { View, Text, ScrollView } from "react-native";
 import React, { useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -74,17 +7,28 @@ const categoriesData = [
   {
     id: "1",
     title: "Fruits",
-    items: ["Apples", "Bananas", "Oranges"],
+    items: [
+      { name: "Apples", expiry: 7, current: 3 },
+      { name: "Bananas", expiry: 3, current: 2 },
+      { name: "Oranges", expiry: 14, current: 7 },
+    ],
   },
   {
     id: "2",
     title: "Vegetables",
-    items: ["Carrots", "Broccoli", "Spinach"],
+    items: [
+      { name: "Carrots", expiry: 10, current: 5 },
+      { name: "Broccoli", expiry: 5, current: 5 },
+    ],
   },
   {
     id: "3",
     title: "Grains",
-    items: ["Rice", "Pasta", "Oats"],
+    items: [
+      { name: "Rice", expiry: 365, current: -1 },
+      { name: "Pasta", expiry: 180, current: -3 },
+      { name: "Oats", expiry: 150, current: 5 },
+    ],
   },
 ];
 
@@ -128,7 +72,12 @@ export default function PantryPage() {
                     key={index}
                     className="w-36 h-36 bg-secondary rounded-lg justify-center items-center m-2"
                   >
-                    <Text className="text-base text-gray-700">{item}</Text>
+                    <Text className="text-base text-white font-semibold">
+                      {item.name}
+                    </Text>
+                    <Text className="text-sm text-red-500 mt-1">
+                      {item.current} days until expiry
+                    </Text>
                   </View>
                 ))}
               </ScrollView>
