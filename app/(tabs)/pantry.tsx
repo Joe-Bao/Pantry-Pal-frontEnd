@@ -1,7 +1,8 @@
-import { View, Text, ScrollView } from "react-native";
+import { View, Text, ScrollView, Button } from "react-native";
 import React, { useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import CategoryButton from "@/components/CategoryButton";
+import { useRouter } from "expo-router";
 
 const categoriesData = [
   {
@@ -26,6 +27,7 @@ export default function PantryPage() {
   const [expandedCategories, setExpandedCategories] = useState<
     Record<string, boolean>
   >({});
+  const router = useRouter();
 
   // Function to handle toggling the category view
   const handleToggleCategory = (categoryId: string) => {
@@ -38,6 +40,12 @@ export default function PantryPage() {
   return (
     <SafeAreaView className="flex-1 p-4">
       <ScrollView>
+      {/*The button to scan, feel free to modify it. */}
+      <Button
+          title="Go to Scan Page"
+          onPress={() => router.push("scan")} // use `router.push` navigate to `scan` page
+          color="#007bff"
+        />
         {/* Map through categoriesData to render each category */}
         {categoriesData.map((category) => (
           <View key={category.id} className="mb-4">
