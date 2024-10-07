@@ -1,76 +1,51 @@
-// import { Text } from "react-native";
-
-// interface ListItem {
-//   id: string;
-//   name: string;
-//   category: string;
-//   price: number;
-//   expiry?: Date;
-// }
-
-// // Create a Map to store the lists and their items
-// const mockItemsMap = new Map<string, { title: string; items: ListItem[] }>([
-//   [
-//     "1",
-//     {
-//       title: "Groceries",
-//       items: [
-//         {
-//           id: "101",
-//           name: "Apples",
-//           category: "Fruits",
-//           price: 3.99,
-//           expiry: new Date(2024, 10, 20),
-//         },
-//         {
-//           id: "102",
-//           name: "Bread",
-//           category: "Bakery",
-//           price: 2.5,
-//           expiry: new Date(2024, 10, 25),
-//         },
-//       ],
-//     },
-//   ],
-//   [
-//     "2",
-//     {
-//       title: "Holiday Shopping",
-//       items: [
-//         {
-//           id: "201",
-//           name: "Gift Wrapping Paper",
-//           category: "Stationery",
-//           price: 5.99,
-//         },
-//         {
-//           id: "202",
-//           name: "Holiday Lights",
-//           category: "Decorations",
-//           price: 12.99,
-//         },
-//       ],
-//     },
-//   ],
-// ]);
-
-// export default function ItemDetails() {
-//   return <Text>HELLO</Text>;
-// }
-
-// app/(tabs)/ItemPage.tsx
-
-import { View, Text } from "react-native";
 import React from "react";
-import { useLocalSearchParams } from "expo-router";
+import { View, Text } from "react-native";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import CustomButton from "@/components/CustomButton";
 
 export default function Item() {
-  const { itemName } = useLocalSearchParams();
+  const { item } = useLocalSearchParams<{ item: string }>();
+  const router = useRouter();
+
+  // Parse the item if it's a stringified object
+  const parsedItem = item
+    ? JSON.parse(item)
+    : { name: "", expiry: 0, current: 0 };
 
   return (
-    <View className="flex-1 justify-center items-center p-4">
-      <Text className="text-xl text-gray-800">Item: {itemName}</Text>
-      {/* Add more item details here */}
+    <View className="flex-1 p-4 justify-between">
+      {/* Item Name */}
+      <View>
+        <Text className="text-2xl font-pbold text-primary mb-4">
+          {parsedItem.name}
+        </Text>
+
+        {/* Days Until Expiry */}
+        <View className="mb-4">
+          <Text className="text-lg font-pregular text-secondary mb-1">
+            Days until expiry:
+          </Text>
+          <Text className="text-lg text-gray-600">{parsedItem.current}</Text>
+        </View>
+
+        {/* Total Expiry Period */}
+        <View className="mb-6">
+          <Text className="text-lg font-pregular text-secondary mb-1">
+            Total expiry period:
+          </Text>
+          <Text className="text-lg text-gray-600">
+            {parsedItem.expiry} days
+          </Text>
+        </View>
+      </View>
+
+      {/* Back Button */}
+      <CustomButton
+        title="Back to Pantry"
+        handlePress={() => router.push(`/(tabs)/pantry`)}
+        containerStyles="py-3 px-5 bg-secondary"
+        textStyles="text-white"
+      />
     </View>
   );
 }
