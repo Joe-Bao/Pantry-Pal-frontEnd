@@ -8,8 +8,6 @@
 
    ```bash
     npm install
-    npm install nativewind
-    npm install --save-dev tailwindcss@3.3.2
     npx expo start
     [press i or scan the barcode with expo go]
    ```
@@ -17,5 +15,6 @@
 ## Assets
 
 Using expo vector icons for navigation icons
+Pantry Pal Logo was made with Canva template
 
 ## Others

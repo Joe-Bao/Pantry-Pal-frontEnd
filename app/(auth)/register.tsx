@@ -95,6 +95,10 @@ export default function Register() {
             otherStyles="mt-1"
           />
 
+          {/* Allergies -- List[str], make into drop down list */}
+          {/* Diets -- List[str] */}
+          {/* Intollerances -- List[str] */}
+
           <CustomButton
             title="Register"
             handlePress={handleLogin} // Using the handleLogin function
