@@ -1,3 +1,120 @@
+// import React, { useEffect, useState } from "react";
+// import { View, Text, FlatList } from "react-native";
+// import { useLocalSearchParams, useRouter } from "expo-router";
+// import FormField from "@/components/FormField";
+// import CustomButton from "@/components/CustomButton";
+
+// const mockListsWithItems = [
+//   {
+//     id: "1",
+//     title: "Groceries",
+//     items: [
+//       { id: "101", name: "Apples", category: "Fruits", price: 3.99 },
+//       { id: "102", name: "Bread", category: "Bakery", price: 2.5 },
+//     ],
+//   },
+//   {
+//     id: "2",
+//     title: "Holiday Shopping",
+//     items: [
+//       {
+//         id: "201",
+//         name: "Gift Wrapping Paper",
+//         category: "Stationery",
+//         price: 5.99,
+//       },
+//       {
+//         id: "202",
+//         name: "Holiday Lights",
+//         category: "Decorations",
+//         price: 12.99,
+//       },
+//     ],
+//   },
+// ];
+
+// export default function ListDetails() {
+//   const { id } = useLocalSearchParams();
+//   const router = useRouter();
+
+//   const [listTitle, setListTitle] = useState<string>("");
+//   const [items, setItems] = useState<ListItem[]>([]);
+//   const [itemName, setItemName] = useState("");
+
+//   useEffect(() => {
+//     // Set the list title and items based on the selected list ID
+//     const list = initialLists.find((list) => list.id === id);
+//     const itemsInList = mockItems.find((list) => list.id === id);
+//     if (list) {
+//       setListTitle(list.title);
+//     }
+//   }, [id]);
+
+//   // Handle adding a new item
+//   const handleAddItem = () => {
+//     if (!itemName.trim()) {
+//       return;
+//     }
+//     const newItem = {
+//       id: (items.length + 1).toString(),
+//       name: itemName.trim(),
+//       category: "N/A",
+//       price: 0,
+//     };
+//     setItems([...items, newItem]);
+//     setItemName("");
+//   };
+
+//   const renderItem = ({ item }: { item: ListItem }) => (
+//     <View className="p-4 bg-secondary-25 rounded-lg mb-4">
+//       <Text className="text-lg font-pregular">{item.name}</Text>
+//       <Text className="text-sm text-gray-500">
+//         Price: ${item.price.toFixed(2)}
+//       </Text>
+//     </View>
+//   );
+
+//   return (
+//     <View className="flex-1 p-5">
+//       <Text className="text-2xl font-pbold text-primary mb-5">{listTitle}</Text>
+
+//       {/* Display the list of added items */}
+//       <FlatList
+//         data={items}
+//         keyExtractor={(item) => item.id}
+//         renderItem={renderItem}
+//         ListEmptyComponent={
+//           <Text className="text-gray-50">No items added yet</Text>
+//         }
+//         className="mb-5"
+//       />
+
+//       {/* Input for adding a new item */}
+//       <FormField
+//         title="New Item"
+//         value={itemName}
+//         placeholder="Enter item name"
+//         handleChangeText={setItemName}
+//         otherStyles="mb-4"
+//       />
+
+//       <CustomButton
+//         title="Add Item"
+//         handlePress={handleAddItem}
+//         containerStyles="py-3 px-5 mb-4"
+//         textStyles="text-white"
+//       />
+
+//       <CustomButton
+//         title="Back to Lists"
+//         handlePress={() => router.push(`/(tabs)/lists`)}
+//         containerStyles="py-3 px-5 bg-secondary"
+//         textStyles="text-white"
+//       />
+//     </View>
+//   );
+// }
+
 import React, { useEffect, useState } from "react";
 import {
   View,
