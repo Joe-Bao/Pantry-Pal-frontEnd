@@ -1,11 +1,9 @@
-import { SplashScreen, Stack } from "expo-router";
+import { Stack } from "expo-router";
 import { AuthProvider, useAuth } from "./AuthContext";
-import { useEffect } from "react";
 import { useFonts } from "expo-font";
-import { NavigationContainer } from "@react-navigation/native";
 
 function RootLayoutNav() {
-  const [fontsLoaded, error] = useFonts({
+  useFonts({
     "Poppins-Black": require("../assets/fonts/Poppins-Black.ttf"),
     "Poppins-Bold": require("../assets/fonts/Poppins-Bold.ttf"),
     "Poppins-ExtraBold": require("../assets/fonts/Poppins-ExtraBold.ttf"),
@@ -16,12 +14,6 @@ function RootLayoutNav() {
     "Poppins-SemiBold": require("../assets/fonts/Poppins-SemiBold.ttf"),
     "Poppins-Thin": require("../assets/fonts/Poppins-Thin.ttf"),
   });
-
-  // useEffect(() => {
-  //   if (error) throw error;
-  //   if (fontsLoaded) SplashScreen.hideAsync();
-  // }, [fontsLoaded, error]);
-  // if (!fontsLoaded && !error) return null;
 
   const { isLoggedIn } = useAuth();
 
