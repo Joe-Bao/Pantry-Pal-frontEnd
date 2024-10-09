@@ -1,79 +1,119 @@
 import React, { useState } from "react";
-import {
-  View,
-  Text,
-  KeyboardAvoidingView,
-  Platform,
-  Keyboard,
-  TouchableWithoutFeedback,
-  ScrollView,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
-import FormField from "@/components/FormField";
+import { View, Text, SafeAreaView, ScrollView, Alert } from "react-native";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import CustomButton from "@/components/CustomButton";
+import FormField from "@/components/FormField";
+import { createListItem } from "@/utils/api/services.gen";
+import { ItemCreate } from "@/utils/api/types.gen";
+import { useAuth } from "@/app/AuthContext";
+import { KeyToId } from "@/utils/client/format";
 
 export default function AddItem() {
   const router = useRouter();
-  const [name, setName] = useState("");
-  const [expiry, setExpiry] = useState("");
-  const [current, setCurrent] = useState("");
+  const { user } = useAuth();
+  const { listId, listName } = useLocalSearchParams<{ listId: string; listName: string }>();
+  const [itemName, setItemName] = useState("");
+  const [quantity, setQuantity] = useState("");
+  const [unit, setUnit] = useState("");
+  const [price, setPrice] = useState("");
+  const [expiryDate, setExpiryDate] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleAddItem = () => {
-    const newItem = {
-      name,
-      expiry: parseInt(expiry),
-      current: parseInt(current),
-    };
-    console.log("New Item Added:", newItem);
-    router.back(); // Navigate back to PantryPage
+  const handleAddItem = async () => {
+    if (!user || !listId) {
+      Alert.alert("Error", "User or list information is missing");
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      const newItem: ItemCreate = {
+        name: itemName,
+        quantity: parseFloat(quantity),
+        unit,
+        price: parseFloat(price) || 0,
+        expiresAt: Math.floor(new Date(expiryDate).getTime() / 1000), // Convert to Unix timestamp
+      };
+
+      const userId = KeyToId(user.PK);
+
+      await createListItem({
+        body: newItem,
+        path: { userId, listId },
+        baseUrl: "http://localhost:8000/",
+      });
+
+      Alert.alert("Success", "Item added successfully");
+      router.push(`/(tabs)/(stack)/list?id=${listId}`);
+    } catch (error) {
+      console.error("Error adding item:", error);
+      Alert.alert("Error", "Failed to add item. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-    >
-      <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-        <SafeAreaView className="flex-1">
-          <ScrollView
-            contentContainerStyle={{ paddingBottom: 30 }}
-            style={{ flex: 1 }}
-            bounces={false}
-            className="p-4"
-          >
-            <Text className="text-2xl font-semibold mb-4">Add New Item</Text>
-            <FormField
-              title="Name"
-              value={name}
-              placeholder="Enter item name"
-              handleChangeText={(text) => setName(text)}
-            />
-            <FormField
-              title="Expiry (days)"
-              value={expiry}
-              placeholder="Enter expiry days"
-              keyboardType="numeric"
-              handleChangeText={(text) => setExpiry(text)}
-              otherStyles="mt-4"
-            />
-            <FormField
-              title="Quantity"
-              value={current}
-              placeholder="Enter quantity"
-              keyboardType="numeric"
-              handleChangeText={(text) => setCurrent(text)}
-              otherStyles="mt-4"
-            />
-            <CustomButton
-              title="Add Item"
-              handlePress={handleAddItem}
-              containerStyles="bg-green-500 mt-6"
-              textStyles="text-white"
-            />
-          </ScrollView>
-        </SafeAreaView>
-      </TouchableWithoutFeedback>
-    </KeyboardAvoidingView>
+    <SafeAreaView className="bg-highlight-25 h-full flex justify-center items-center">
+      <ScrollView
+        contentContainerStyle={{ flexGrow: 1, justifyContent: "center" }}
+        showsVerticalScrollIndicator={false}
+      >
+        <View className="w-full justify-center h-full px-4 my-6">
+          <Text className="text-2xl text-primary font-psemibold mt-5">
+            Add New Item to {listName}
+          </Text>
+          <FormField
+            title="Item Name"
+            value={itemName}
+            handleChangeText={setItemName}
+            placeholder="Enter item name"
+            otherStyles="mt-2"
+          />
+          <FormField
+            title="Quantity"
+            value={quantity}
+            handleChangeText={setQuantity}
+            placeholder="Enter quantity"
+            keyboardType="numeric"
+            otherStyles="mt-1"
+          />
+          <FormField
+            title="Unit"
+            value={unit}
+            handleChangeText={setUnit}
+            placeholder="Enter unit (e.g., kg, lbs, pieces)"
+            otherStyles="mt-1"
+          />
+          <FormField
+            title="Price"
+            value={price}
+            handleChangeText={setPrice}
+            placeholder="Enter price"
+            keyboardType="numeric"
+            otherStyles="mt-1"
+          />
+          <FormField
+            title="Expiry Date"
+            value={expiryDate}
+            handleChangeText={setExpiryDate}
+            placeholder="YYYY-MM-DD"
+            otherStyles="mt-1"
+          />
+          <CustomButton
+            title="Add Item"
+            handlePress={handleAddItem}
+            containerStyles="mt-7"
+            isLoading={isSubmitting}
+          />
+          <CustomButton
+            title="Back to List"
+            handlePress={() => router.push(`/(tabs)/(stack)/list?id=${listId}`)}
+            containerStyles="mt-4"
+          />
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
