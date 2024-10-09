@@ -15,6 +15,7 @@ import CustomButton from "@/components/CustomButton";
 import FormField from "@/components/FormField";
 import { useAuth } from "@/app/AuthContext";
 import { ShoppingList } from "@/utils/api/types.gen";
+import { KeyToId } from "@/utils/client/format";
 import { createUserList, deleteUserList } from "@/utils/api";
 
 export default function Lists() {
@@ -50,42 +51,55 @@ export default function Lists() {
     setRefreshing(false);
   };
 
+
   const handleAddList = async () => {
     if (!newListName.trim()) {
       setError("Please enter a valid list name.");
       return;
     }
-
+    if (!user || !user.PK) {
+      setError("User information is missing. Please try logging in again.");
+      return;
+    }
     setIsLoading(true);
     setError("");
     try {
+      const userId = KeyToId(user.PK);
+      const requestBody = { name: newListName.trim() };
+      
       const response = await createUserList({
-        body: { name: newListName.trim() },
-        path: { userId: user?.PK || "" },
+        body: requestBody,
+        path: { userId: userId },
+        baseUrl: "http://localhost:8000",
       });
       if (response.data) {
-        setLists([...lists, response.data]);
+        setLists((prevLists) => [...prevLists, response.data]);
         setNewListName("");
       } else {
-        throw new Error("Failed to create list");
+        throw new Error("No data received from server");
       }
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to create list:", error);
-      setError("Failed to create list. Please try again.");
     } finally {
       setIsLoading(false);
     }
   };
 
   const handleDeleteList = async (listId: string) => {
+    if (!user || !user.PK) {
+      setError("User information is missing. Please try logging in again.");
+      return;
+    }
     setIsLoading(true);
     setError("");
     try {
+      const userId = KeyToId(user.PK);
       await deleteUserList({
-        path: { userId: user?.PK || "", listId },
+        path: { userId: userId, listId: listId },
+        baseUrl: "http://localhost:8000",
       });
-      setLists(lists.filter((list) => list.PK !== listId));
-    } catch (error) {
+      setLists((prevLists) => prevLists.filter((list) => list.SK !== listId));
+    } catch (error: unknown) {
       console.error("Failed to delete list:", error);
       setError("Failed to delete list. Please try again.");
     } finally {
@@ -94,19 +108,19 @@ export default function Lists() {
   };
 
   const renderItem = ({ item }: { item: ShoppingList }) => (
-    <View key={item.PK} className="mb-4 p-4 bg-highlight rounded-lg">
+    <View key={item.SK} className="mb-4 p-4 bg-highlight rounded-lg">
       <TouchableOpacity
         style={{
           flexDirection: "row",
           justifyContent: "space-between",
           alignItems: "center",
         }}
-        onPress={() => router.push(`/(stack)/list?id=${item.PK}`)}
+        onPress={() => router.push(`/(stack)/list?id=${KeyToId(item.SK)}`)}
       >
         <Text className="text-lg font-psemibold">{item.name}</Text>
 
         <TouchableOpacity
-          onPress={() => handleDeleteList(item.PK)}
+          onPress={() => handleDeleteList(item.SK)}
           className="bg-red-500 rounded-lg py-1 px-3"
           activeOpacity={0.7}
         >
@@ -135,7 +149,7 @@ export default function Lists() {
               <FlatList
                 data={lists}
                 renderItem={renderItem}
-                keyExtractor={(item) => item.PK}
+                keyExtractor={(item) => item.SK}
                 contentContainerStyle={{ paddingHorizontal: 16 }}
                 keyboardShouldPersistTaps="handled"
                 refreshControl={

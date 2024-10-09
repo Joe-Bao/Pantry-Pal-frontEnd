@@ -1,7 +1,7 @@
 import React, { createContext, useState, useContext, useEffect } from "react";
 import * as SecureStore from "expo-secure-store";
 import { useRouter, useSegments } from "expo-router";
-import { loginUser, getAllUserLists } from "@/utils/api";
+import { loginUser, getUser, getAllUserLists } from "@/utils/api";
 import { KeyToId } from "@/utils/client/format";
 import { User, ShoppingList } from "@/utils/api/types.gen";
 
@@ -23,6 +23,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   const router = useRouter();
   const segments = useSegments();
 
+  // Runs once when the app starts
   useEffect(() => {
     checkLoginState();
   }, []);
@@ -37,18 +38,35 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   }, [isLoggedIn, segments]);
 
+  // Runs on start, checks if the user is logged in
   const checkLoginState = async () => {
     const token = await SecureStore.getItemAsync("userToken");
     if (token) {
-      setIsLoggedIn(true);
-      // TODO: Fetch actual user data using the token
-      setUser({ username: "DemoUser" } as User);
+      try {
+        const response = await getUser({
+          path: { userId: token },
+          baseUrl: "http://localhost:8000/",
+        });
+        const user = await response.data;
+        if (user) {
+          setIsLoggedIn(true);
+          setUser(user);
+        } else {
+          throw new Error("No user data received");
+        }
+      } catch (error) {
+        console.error("Failed to fetch user data:", error);
+        await SecureStore.deleteItemAsync("userToken");
+        setIsLoggedIn(false);
+        setUser(null);
+      }
     } else {
       setIsLoggedIn(false);
       setUser(null);
     }
   };
 
+  // Login function - working
   const login = async (username: string, password: string) => {
     try {
       // Here, make an API call to validate credentials
@@ -57,23 +75,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         baseUrl: "http://localhost:8000/",
       });
       const user = await response.data;
-      console.log(response.error);
 
       // if user undefined throw error
       if (!user) throw new Error("No user available");
-      console.log(user);
 
-      // For demo purposes, we'll just set a dummy token
       await SecureStore.setItemAsync("userToken", KeyToId(user.PK));
       // ^ can be used throughout the app
       setIsLoggedIn(true);
-      setUser(user); // Replace with actual user data
+      setUser(user);
     } catch (error) {
       console.error("Login failed:", error);
       throw error; // Rethrow the error so it can be caught in the login component
     }
   };
 
+  // Logout
   const logout = async () => {
     try {
       await SecureStore.deleteItemAsync("userToken");
@@ -84,6 +100,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   };
 
+  // Fetch user lists - working
   const fetchUserLists = async (): Promise<ShoppingList[]> => {
     try {
       // The token is the userId (PK) that we stored during login
