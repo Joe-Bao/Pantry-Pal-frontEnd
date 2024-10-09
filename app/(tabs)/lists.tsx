@@ -98,7 +98,7 @@ export default function Lists() {
         path: { userId: userId, listId: listId },
         baseUrl: "http://localhost:8000",
       });
-      setLists((prevLists) => prevLists.filter((list) => list.SK !== listId));
+      setLists((prevLists) => prevLists.filter((list) => KeyToId(list.SK) !== listId));
     } catch (error: unknown) {
       console.error("Failed to delete list:", error);
       setError("Failed to delete list. Please try again.");
@@ -106,7 +106,7 @@ export default function Lists() {
       setIsLoading(false);
     }
   };
-
+  
   const renderItem = ({ item }: { item: ShoppingList }) => (
     <View key={item.SK} className="mb-4 p-4 bg-highlight rounded-lg">
       <TouchableOpacity
@@ -120,7 +120,7 @@ export default function Lists() {
         <Text className="text-lg font-psemibold">{item.name}</Text>
 
         <TouchableOpacity
-          onPress={() => handleDeleteList(item.SK)}
+          onPress={() => handleDeleteList(KeyToId(item.SK))}
           className="bg-red-500 rounded-lg py-1 px-3"
           activeOpacity={0.7}
         >
