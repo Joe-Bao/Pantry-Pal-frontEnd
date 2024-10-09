@@ -12,6 +12,9 @@ import { images } from "@/constants";
 import FormField from "@/components/FormField";
 import CustomButton from "@/components/CustomButton";
 import { patchUser } from "@/utils/api/services.gen";
+import { PatchedUserInfoPatch } from "@/utils/api/types.gen";
+import { KeyToId } from "@/utils/client/format";
+
 
 export default function RegisterAdditional() {
   const [allergies, setAllergies] = useState("");
@@ -21,7 +24,7 @@ export default function RegisterAdditional() {
   const [error, setError] = useState("");
   
   
-  const { user } = useAuth();
+  const { user, completeRegistration } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
@@ -40,24 +43,31 @@ export default function RegisterAdditional() {
     setError("");
 
     try {
-      const additionalData = {
-        allergies: allergies.split(',').map(item => item.trim()),
-        diets: diets.split(',').map(item => item.trim()),
-        intolerances: intolerances.split(',').map(item => item.trim()),
-      };
+        // Add items like this to avoid sending empty arrays
+        const additionalData: PatchedUserInfoPatch = {};
+        if (allergies.trim()) {
+          additionalData.allergies = allergies.split(',').map(item => item.trim()).filter(Boolean);
+        }
+        if (diets.trim()) {
+          additionalData.diets = diets.split(',').map(item => item.trim()).filter(Boolean);
+        }
+        if (intolerances.trim()) {
+          additionalData.intolerances = intolerances.split(',').map(item => item.trim()).filter(Boolean);
+        }
 
+      console.log('Sending PATCH request with data:', JSON.stringify(additionalData));
+      const userId = KeyToId(user.PK);
       await patchUser({
-        path: { userId: user.PK },
+        path: { userId: userId },
         body: additionalData,
+        baseUrl: "http://localhost:8000",
       });
-
-      // Navigate to the main app screen after successful update
-      router.replace("/(tabs)");
     } catch (err) {
       setError("Failed to update information. Please try again.");
       console.error("Update error:", err);
     } finally {
       setIsSubmitting(false);
+      completeRegistration();
     }
   };
 

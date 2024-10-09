@@ -79,6 +79,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         baseUrl: "http://localhost:8000/",
       });
       const user = await response.data;
+      console.log("User:", user);
 
       // if user undefined throw error
       if (!user) throw new Error("No user available");
@@ -104,7 +105,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   };
 
-  // Register function
+  // Register function - working
   const register = async (registerData: UserRegister) => {
     try {
       const response = await registerUser({
@@ -113,7 +114,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       });
 
       if (response.data) {
-        console.log("Registration successful:", response.data);
         // Automatically log the user in
         await SecureStore.setItemAsync("userToken", KeyToId(response.data.PK));
         setUser(response.data);
@@ -127,6 +127,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   };
 
+  // Complete registration function - working
   const completeRegistration = () => {
     setIsRegistering(false);
     setIsLoggedIn(true);
