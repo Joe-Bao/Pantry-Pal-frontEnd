@@ -1,16 +1,19 @@
 import React, { createContext, useState, useContext, useEffect } from "react";
 import * as SecureStore from "expo-secure-store";
 import { useRouter, useSegments } from "expo-router";
-import { loginUser, getUser, getAllUserLists } from "@/utils/api";
+import { loginUser, getUser, getAllUserLists, registerUser } from "@/utils/api";
 import { KeyToId } from "@/utils/client/format";
-import { User, ShoppingList } from "@/utils/api/types.gen";
+import { User, ShoppingList, UserRegister } from "@/utils/api/types.gen";
 
 type AuthContextType = {
   isLoggedIn: boolean;
   user: User | null;
+  isRegistering: boolean;
   login: (username: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   fetchUserLists: () => Promise<ShoppingList[]>;
+  register: (registerData: UserRegister) => Promise<void>;
+  completeRegistration: () => void;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -19,6 +22,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isRegistering, setIsRegistering] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const router = useRouter();
   const segments = useSegments();
@@ -100,6 +104,34 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   };
 
+  // Register function
+  const register = async (registerData: UserRegister) => {
+    try {
+      const response = await registerUser({
+        body: registerData,
+        baseUrl: "http://localhost:8000/",
+      });
+
+      if (response.data) {
+        console.log("Registration successful:", response.data);
+        // Automatically log the user in
+        await SecureStore.setItemAsync("userToken", KeyToId(response.data.PK));
+        setUser(response.data);
+        setIsRegistering(true); // Set this flag to true
+      } else {
+        throw new Error("No data received from server");
+      }
+    } catch (error) {
+      console.error("Registration error:", error);
+      throw error;
+    }
+  };
+
+  const completeRegistration = () => {
+    setIsRegistering(false);
+    setIsLoggedIn(true);
+  };
+
   // Fetch user lists - working
   const fetchUserLists = async (): Promise<ShoppingList[]> => {
     try {
@@ -125,7 +157,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   };
 
   return (
-    <AuthContext.Provider value={{ isLoggedIn, user, login, logout, fetchUserLists }}>
+    <AuthContext.Provider value={{ 
+      isLoggedIn, 
+      user, 
+      isRegistering, 
+      login, 
+      logout, 
+      fetchUserLists, 
+      register,
+      completeRegistration 
+    }}>
       {children}
     </AuthContext.Provider>
   );

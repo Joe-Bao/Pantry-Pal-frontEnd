@@ -1,17 +1,32 @@
-import { Stack } from "expo-router";
-import { useIsFocused } from "@react-navigation/native";
-import { StatusBar } from "expo-status-bar";
+import React from 'react';
+import { Stack, Redirect } from "expo-router";
+import { useAuth } from "../AuthContext";
 
 export default function AuthLayout() {
-  const isFocused = useIsFocused();
+  const { isRegistering } = useAuth();
 
   return (
-    <>
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="login" />
-        <Stack.Screen name="register" />
-      </Stack>
-      <StatusBar hidden={isFocused} />
-    </>
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="login" />
+      <Stack.Screen name="register" />
+      <Stack.Screen name="register-additional" />
+      <Stack.Screen 
+        name="index"
+        options={{
+          headerShown: false,
+        }}
+      />
+    </Stack>
   );
+}
+
+// This component will handle the redirection logic
+export function Index() {
+  const { isRegistering } = useAuth();
+  
+  if (isRegistering) {
+    return <Redirect href="/(auth)/register-additional" />;
+  } else {
+    return <Redirect href="/(auth)/login" />;
+  }
 }
