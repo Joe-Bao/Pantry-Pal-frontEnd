@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -8,67 +8,105 @@ import {
   Platform,
   Keyboard,
   TouchableWithoutFeedback,
+  RefreshControl,
 } from "react-native";
 import { useRouter } from "expo-router";
 import CustomButton from "@/components/CustomButton";
 import FormField from "@/components/FormField";
-
-// Define an interface for the list item
-interface ListItem {
-  id: string;
-  title: string;
-}
-
-// Mock data for demonstration
-const initialLists: ListItem[] = [
-  { id: "1", title: "Groceries" },
-  { id: "2", title: "Holiday Shopping" },
-];
+import { useAuth } from "@/app/AuthContext";
+import { ShoppingList } from "@/utils/api/types.gen";
+import { createUserList, deleteUserList } from "@/utils/api";
 
 export default function Lists() {
-  const [lists, setLists] = useState(initialLists);
+  const [lists, setLists] = useState<ShoppingList[]>([]);
   const [newListName, setNewListName] = useState("");
-  const [error, setError] = useState(""); // For validation errors
+  const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const router = useRouter();
+  const { fetchUserLists, user } = useAuth();
 
-  // Handle adding a new list
-  const handleAddList = () => {
+  useEffect(() => {
+    loadLists();
+  }, []);
+
+  const loadLists = async () => {
+    setIsLoading(true);
+    setError("");
+    try {
+      const userLists = await fetchUserLists();
+      setLists(userLists);
+    } catch (error) {
+      console.error("Failed to load lists:", error);
+      setError("Failed to load lists. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await loadLists();
+    setRefreshing(false);
+  };
+
+  const handleAddList = async () => {
     if (!newListName.trim()) {
-      setError("Please enter a valid list name."); // Show error if the input is empty
+      setError("Please enter a valid list name.");
       return;
     }
 
-    const newList = {
-      id: (lists.length + 1).toString(),
-      // title: `New List ${lists.length + 1}`,
-      title: newListName.trim(),
-    };
-    setLists([...lists, newList]);
-    // Clear name and errors
-    setNewListName("");
+    setIsLoading(true);
     setError("");
+    try {
+      const response = await createUserList({
+        body: { name: newListName.trim() },
+        path: { userId: user?.PK || "" },
+      });
+      if (response.data) {
+        setLists([...lists, response.data]);
+        setNewListName("");
+      } else {
+        throw new Error("Failed to create list");
+      }
+    } catch (error) {
+      console.error("Failed to create list:", error);
+      setError("Failed to create list. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  // Handle deleting a list
-  const handleDeleteList = (id: string) => {
-    setLists(lists.filter((list) => list.id !== id));
+  const handleDeleteList = async (listId: string) => {
+    setIsLoading(true);
+    setError("");
+    try {
+      await deleteUserList({
+        path: { userId: user?.PK || "", listId },
+      });
+      setLists(lists.filter((list) => list.PK !== listId));
+    } catch (error) {
+      console.error("Failed to delete list:", error);
+      setError("Failed to delete list. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  // Handle rendering each list item
-  const renderItem = ({ item }: { item: ListItem }) => (
-    <View key={item.id} className="mb-4 p-4 bg-highlight rounded-lg">
+  const renderItem = ({ item }: { item: ShoppingList }) => (
+    <View key={item.PK} className="mb-4 p-4 bg-highlight rounded-lg">
       <TouchableOpacity
         style={{
           flexDirection: "row",
           justifyContent: "space-between",
           alignItems: "center",
         }}
-        onPress={() => router.push(`/(stack)/list?id=${item.id}`)} // Navigate to list detail
+        onPress={() => router.push(`/(stack)/list?id=${item.PK}`)}
       >
-        <Text className="text-lg font-psemibold">{item.title}</Text>
+        <Text className="text-lg font-psemibold">{item.name}</Text>
 
         <TouchableOpacity
-          onPress={() => handleDeleteList(item.id)}
+          onPress={() => handleDeleteList(item.PK)}
           className="bg-red-500 rounded-lg py-1 px-3"
           activeOpacity={0.7}
         >
@@ -91,13 +129,23 @@ export default function Lists() {
           </View>
 
           <View style={{ flex: 1 }}>
-            <FlatList
-              data={lists}
-              renderItem={renderItem}
-              keyExtractor={(item) => item.id}
-              contentContainerStyle={{ paddingHorizontal: 16 }}
-              keyboardShouldPersistTaps="handled"
-            />
+            {isLoading && !refreshing ? (
+              <Text className="text-center">Loading...</Text>
+            ) : (
+              <FlatList
+                data={lists}
+                renderItem={renderItem}
+                keyExtractor={(item) => item.PK}
+                contentContainerStyle={{ paddingHorizontal: 16 }}
+                keyboardShouldPersistTaps="handled"
+                refreshControl={
+                  <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+                }
+                ListEmptyComponent={
+                  <Text className="text-center">No lists found. Create one below!</Text>
+                }
+              />
+            )}
           </View>
 
           <View className="px-4">
@@ -115,6 +163,7 @@ export default function Lists() {
                 title="Add New List"
                 handlePress={handleAddList}
                 containerStyles="py-2 px-4 mt-8"
+                isLoading={isLoading}
               />
             </View>
 
