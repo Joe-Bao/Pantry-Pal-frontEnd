@@ -12,6 +12,7 @@ import {
 import { useLocalSearchParams, useRouter } from "expo-router";
 import FormField from "@/components/FormField";
 import CustomButton from "@/components/CustomButton";
+import { Ionicons } from "@expo/vector-icons";
 
 interface ListItem {
   id: string;
@@ -66,6 +67,7 @@ export default function ListDetails() {
   const [items, setItems] = useState<ListItem[]>([]);
   const [newItemName, setNewItemName] = useState<string>("");
   const [error, setError] = useState<string>("");
+  const [isEditing, setIsEditing] = useState<boolean>(false);
 
   useEffect(() => {
     // Retrieve the list and its items using the Map
@@ -85,6 +87,7 @@ export default function ListDetails() {
       {/* Checkbox */}
       <View>
         <TouchableOpacity
+          // TODO: change to handleAddtoPantry when done
           onPress={() => handleDeleteItem(item.id)}
           className="mr-4"
           style={{
@@ -97,7 +100,6 @@ export default function ListDetails() {
             alignItems: "center",
           }}
         >
-          {/* Simulating a checkmark when pressed */}
           <Text className="text-black">✓</Text>
         </TouchableOpacity>
       </View>
@@ -109,6 +111,21 @@ export default function ListDetails() {
       <Text className="text-sm text-gray-500 ml-auto">
         Price: ${item.price.toFixed(2)}
       </Text>
+      {isEditing && (
+        <TouchableOpacity
+          onPress={() => handleDeleteItem(item.id)}
+          style={{
+            position: "absolute",
+            top: 3,
+            right: 3,
+            backgroundColor: "red",
+            borderRadius: 10,
+            padding: 4,
+          }}
+        >
+          <Ionicons name="close" size={16} color="white" />
+        </TouchableOpacity>
+      )}
     </View>
   );
 
@@ -145,9 +162,17 @@ export default function ListDetails() {
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <View style={{ flex: 1, padding: 16 }}>
           {/* Display the title of the list */}
-          <Text className="text-2xl font-pbold text-primary mb-5">
-            {listTitle}
-          </Text>
+          <View className="flex-row items-center mb-5">
+            <Text className="text-2xl font-pbold text-primary flex-1">
+              {listTitle}
+            </Text>
+            <CustomButton
+              title={isEditing ? "Done" : "Edit"}
+              handlePress={() => setIsEditing(!isEditing)}
+              containerStyles="py-2 px-4 bg-primary"
+              textStyles="text-white"
+            />
+          </View>
 
           {/* Display the list of items */}
           <FlatList
