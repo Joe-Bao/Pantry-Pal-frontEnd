@@ -1,6 +1,24 @@
-# Welcome to Pantry Pal 👋
+# Welcome to Pantry Pal: Eat smart, live sustainably 👋
 
 ### Description
+
+Pantry Pal is a mobile application designed specifically for university students to help them:
+
+#### Reduce food waste
+
+Track pantry items, create smart shopping lists, and discover recipes that use up existing ingredients.
+
+#### Save money
+
+Minimize impulse buys, avoid duplicate purchases, and make the most of your groceries.
+
+#### Eat healthier
+
+Discover new recipes, explore diverse cuisines, and make informed choices based on dietary needs and preferences.
+
+#### Simplify meal planning
+
+Get personalized recipe recommendations tailored to your pantry and preferences, eliminating the stress of mealtime decisions.
 
 ## Set up
 
