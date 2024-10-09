@@ -57,6 +57,12 @@ export default function PantryPage() {
     });
   };
 
+  const handleAddItem = (item: {
+    name: string;
+    expiry: number;
+    current: number;
+  }) => {};
+
   return (
     <SafeAreaView className="flex-1 p-4">
       <ScrollView>
@@ -64,6 +70,11 @@ export default function PantryPage() {
           title="Go to Scan Page"
           onPress={() => router.push("/(scan)/scan")} // use `router.push` navigate to `scan` page
           color="#007bff"
+        />
+        <Button
+          title="Add Item"
+          onPress={() => router.push("/(tabs)/(stack)/add-item")}
+          color="#28a745"
         />
         {categoriesData.map((category) => (
           <View key={category.id} className="mb-4">

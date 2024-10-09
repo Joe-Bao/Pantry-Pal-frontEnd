@@ -1,6 +1,8 @@
 import React, { createContext, useState, useContext, useEffect } from "react";
 import * as SecureStore from "expo-secure-store";
 import { useRouter, useSegments } from "expo-router";
+import { loginUser, registerUser } from "@/utils/api";
+import { KeyToId } from "@/utils/client/format";
 
 type User = {
   username: string;
@@ -23,6 +25,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 }) => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [user, setUser] = useState<User | null>(null);
+  // TODO: Replace with user type in utils
   const router = useRouter();
   const segments = useSegments();
 
@@ -53,13 +56,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   };
 
-  const login = async (email: string, password: string) => {
+  const login = async (username: string, password: string) => {
     try {
       // Here, make an API call to validate credentials
+      const response = await loginUser({
+        body: { username, password },
+        baseUrl: "http://localhost:8000/",
+      });
+      const user = await response.data;
+      console.log(response.error);
+
+      // if user undefined throw error
+      if (!user) throw new Error("No user available");
+      console.log(user);
+
       // For demo purposes, we'll just set a dummy token
-      await SecureStore.setItemAsync("userToken", "dummy-auth-token");
+      await SecureStore.setItemAsync("userToken", KeyToId(user.PK));
+      // ^ can be used throughout the app
       setIsLoggedIn(true);
-      setUser({ username: "DemoUser" }); // Replace with actual user data
+      setUser(user); // Replace with actual user data
     } catch (error) {
       console.error("Login failed:", error);
       throw error; // Rethrow the error so it can be caught in the login component

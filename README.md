@@ -4,7 +4,7 @@
 
 ## Set up
 
-1. Install dependencies (Simulating on iPad Air M2 11-inch)
+1. Install dependencies (Simulating on iPad Air M2 11-inch). First make sure you have npm downloaded.
 
    ```bash
     npm install
