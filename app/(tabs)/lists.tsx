@@ -137,12 +137,12 @@ export default function Lists() {
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       keyboardVerticalOffset={100}
     >
-      <View className="flex-1 bg-white p-6">
+      <View className="flex-1 p-6">
         <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
           <View className="flex-1">
             <View className="flex-1 space-y-4">
               {/* Lists Bubble */}
-              <View className="flex-1 bg-highlight-25 rounded-3xl p-4">
+              <View className="flex-1 bg-secondary-50/20 rounded-3xl p-4">
                 <Text className="text-2xl font-psemibold text-primary mb-4">My Shopping Lists</Text>
                 {isLoading && !refreshing ? (
                   <Text className="text-center text-primary mt-4">Loading...</Text>
@@ -163,7 +163,7 @@ export default function Lists() {
                 )}
               </View>
               {/* Entry Form Bubble */}
-              <View className="bg-secondary-50/20 rounded-3xl p-4">
+              <View className="bg-secondary-50/80 rounded-3xl p-4">
                 <View className="flex-row items-center">
                   <FormField
                     value={newListName}

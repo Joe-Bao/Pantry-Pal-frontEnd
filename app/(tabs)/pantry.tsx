@@ -122,7 +122,7 @@ export default function PantryPage() {
   
 
   return (
-    <View className="flex-1 bg-white p-6">
+    <View className="flex-1 p-6">
       <View className="flex-1">
           <View className="flex-1 space-y-4">
             {/* Items Bubble */}
@@ -149,7 +149,7 @@ export default function PantryPage() {
             {error ? <Text className="text-red-500 mb-4">{error}</Text> : null}
 
             {/* Buttons Bubble */}
-            <View className="bg-secondary-50/20 items-center rounded-3xl p-4">
+            <View className="bg-secondary-50/50 items-center rounded-3xl p-4">
               <View className="flex-row items-cente p-2">
                 <CustomButton
                   title="Add Item to Pantry"

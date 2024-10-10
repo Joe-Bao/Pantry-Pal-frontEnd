@@ -48,7 +48,7 @@ const RecipesPage: React.FC = () => {
   const padding = isLargeScreen ? 'p-8' : 'p-4';
 
   return (
-    <View className="flex-1 bg-white p-6">
+    <View className="flex-1 p-6">
       <View className="flex-1 bg-secondary/20 items-center rounded-3xl p-4">
         <ScrollView 
           contentContainerStyle={{ 
@@ -57,7 +57,7 @@ const RecipesPage: React.FC = () => {
           }}
           className={padding}
         >
-          <Text className="text-2xl font-pbold text-primary mb-6 text-center">This Week's Recipes</Text>
+          <Text className="text-2xl font-pbold text-primary mb-4 text-center">This Week's Recipes</Text>
           <View className="flex-row flex-wrap justify-center">
             {recipes.map((recipe) => (
               <RecipeCard key={recipe.id} recipe={recipe} />
