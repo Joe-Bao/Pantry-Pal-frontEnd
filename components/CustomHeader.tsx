@@ -30,7 +30,7 @@ export default function CustomHeader({ title }: { title: string }) {
           </TouchableOpacity>
         </View>
         <View className="flex-2 items-center">
-          <Text className="text-2xl font-psemibold text-primary text-center truncate">
+          <Text className="text-3xl font-psemibold text-primary text-center truncate">
             {title}
           </Text>
         </View>
