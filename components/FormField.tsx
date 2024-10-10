@@ -9,7 +9,7 @@ import React, { useState } from "react";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
 interface FormFieldProps extends TextInputProps {
-  title: string;
+  title?: string;
   value: string;
   placeholder?: string;
   handleChangeText: (text: string) => void;

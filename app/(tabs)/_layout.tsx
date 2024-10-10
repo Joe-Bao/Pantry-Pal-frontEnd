@@ -38,7 +38,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="lists"
         options={{
-          title: "Lists",
+          title: "Shopping Lists",
           tabBarIcon: ({ color }) => (
             <MaterialIcons name="checklist" size={30} color={color} />
           ),

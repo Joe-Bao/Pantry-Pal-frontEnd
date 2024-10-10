@@ -17,6 +17,7 @@ import { useAuth } from "@/app/AuthContext";
 import { ShoppingList } from "@/utils/api/types.gen";
 import { KeyToId } from "@/utils/client/format";
 import { createUserList, deleteUserList } from "@/utils/api";
+import { Ionicons } from '@expo/vector-icons';
 
 export default function Lists() {
   const [lists, setLists] = useState<ShoppingList[]>([]);
@@ -51,7 +52,6 @@ export default function Lists() {
     setRefreshing(false);
   };
 
-
   const handleAddList = async () => {
     if (!newListName.trim()) {
       setError("Please enter a valid list name.");
@@ -80,6 +80,7 @@ export default function Lists() {
       }
     } catch (error: unknown) {
       console.error("Failed to create list:", error);
+      setError("Failed to create list. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -108,20 +109,21 @@ export default function Lists() {
   };
   
   const renderItem = ({ item }: { item: ShoppingList }) => (
-    <View key={item.SK} className="mb-4 p-4 bg-highlight rounded-lg">
+    <View key={item.SK} className="mb-4 p-4 bg-white rounded-lg shadow-sm">
       <TouchableOpacity
-        style={{
-          flexDirection: "row",
-          justifyContent: "space-between",
-          alignItems: "center",
-        }}
+        className="flex-row justify-between items-center"
         onPress={() => router.push(`/(stack)/list?id=${KeyToId(item.SK)}`)}
       >
-        <Text className="text-lg font-psemibold">{item.name}</Text>
+        <View>
+          <Text className="text-lg font-psemibold text-primary">{item.name}</Text>
+          <Text className="text-sm text-gray-500">
+            Created: {new Date(item.createdAt * 1000).toLocaleDateString()}
+          </Text>
+        </View>
 
         <TouchableOpacity
           onPress={() => handleDeleteList(KeyToId(item.SK))}
-          className="bg-red-500 rounded-lg py-1 px-3"
+          className="bg-red-500 rounded-lg py-2 px-3"
           activeOpacity={0.7}
         >
           <Text className="text-white font-psemibold text-base">Delete</Text>
@@ -136,55 +138,55 @@ export default function Lists() {
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       keyboardVerticalOffset={100}
     >
-      <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-        <View style={{ flex: 1 }}>
-          <View className="p-4">
-            <Text className="text-2xl font-pbold mb-4">Shopping Lists</Text>
-          </View>
-
-          <View style={{ flex: 1 }}>
-            {isLoading && !refreshing ? (
-              <Text className="text-center">Loading...</Text>
-            ) : (
-              <FlatList
-                data={lists}
-                renderItem={renderItem}
-                keyExtractor={(item) => item.SK}
-                contentContainerStyle={{ paddingHorizontal: 16 }}
-                keyboardShouldPersistTaps="handled"
-                refreshControl={
-                  <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-                }
-                ListEmptyComponent={
-                  <Text className="text-center">No lists found. Create one below!</Text>
-                }
-              />
-            )}
-          </View>
-
-          <View className="px-4">
-            <View className="flex-row items-center mb-4">
-              <FormField
-                title="New List Name"
-                value={newListName}
-                handleChangeText={setNewListName}
-                placeholder="Enter list name"
-                otherStyles="flex-1 mr-2"
-                inputboxStyle="bg-secondary/20"
-              />
-
-              <CustomButton
-                title="Add New List"
-                handlePress={handleAddList}
-                containerStyles="py-2 px-4 mt-8"
-                isLoading={isLoading}
-              />
+      <View className="flex-1 bg-white p-6">
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+          <View className="flex-1">
+            <View className="flex-1 space-y-4">
+              {/* Lists Bubble */}
+              <View className="flex-1 bg-highlight-25 rounded-3xl p-4">
+                <Text className="text-2xl font-psemibold text-primary mb-4">All Shopping Lists</Text>
+                {isLoading && !refreshing ? (
+                  <Text className="text-center text-primary mt-4">Loading...</Text>
+                ) : (
+                  <FlatList
+                    data={lists}
+                    renderItem={renderItem}
+                    keyExtractor={(item) => item.SK}
+                    contentContainerStyle={{ paddingTop: 8 }}
+                    keyboardShouldPersistTaps="handled"
+                    refreshControl={
+                      <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+                    }
+                    ListEmptyComponent={
+                      <Text className="text-center text-primary mt-4">No lists found. Create one above!</Text>
+                    }
+                  />
+                )}
+              </View>
+              {/* Entry Form Bubble */}
+              <View className="bg-secondary-50/20 rounded-3xl p-4">
+                <View className="flex-row items-center">
+                  <FormField
+                    value={newListName}
+                    handleChangeText={setNewListName}
+                    placeholder="Enter list name"
+                    otherStyles="flex-1 mr-6 mb-4"
+                    inputboxStyle="bg-white"
+                  />
+                  <CustomButton
+                    title="Add New List"
+                    handlePress={handleAddList}
+                    containerStyles="py-2 px-8 h-[50px]" // Adjusted height and padding
+                    textStyles="text-m" // Reduced text size
+                    isLoading={isLoading}
+                  />
+                </View>
+                {error ? <Text className="text-red-500 mt-2">{error}</Text> : null}
+              </View>
             </View>
-
-            {error ? <Text className="text-red-500 mb-4">{error}</Text> : null}
           </View>
-        </View>
-      </TouchableWithoutFeedback>
+        </TouchableWithoutFeedback>
+      </View>
     </KeyboardAvoidingView>
   );
 }

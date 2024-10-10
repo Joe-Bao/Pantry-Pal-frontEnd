@@ -15,7 +15,7 @@ import FormField from "@/components/FormField";
 import CustomButton from "@/components/CustomButton";
 
 export default function Login() {
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const { login } = useAuth();
@@ -25,7 +25,7 @@ export default function Login() {
 
   const handleLogin = async () => {
     try {
-      await login(email, password);
+      await login(username, password);
       setError("");
     } catch (err) {
       setError("Login failed. Please try again.");
@@ -54,11 +54,10 @@ export default function Login() {
           </Text>
 
           <FormField
-            title="Email"
-            value={email}
-            handleChangeText={setEmail}
-            placeholder="Email"
-            keyboardType="email-address"
+            title="Username"
+            value={username}
+            handleChangeText={setUsername}
+            placeholder="Username"
             otherStyles="mt-7"
           />
 

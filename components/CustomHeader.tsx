@@ -19,7 +19,7 @@ export default function CustomHeader({ title }: { title: string }) {
   };
 
   return (
-    <SafeAreaView className="bg-secondary shadow-md">
+    <SafeAreaView className="bg-white border-b border-gray-200">
       <View className="flex-row items-center px-4 h-20">
         <View className="flex-1 items-start">
           <TouchableOpacity onPress={navigateToHome}>
@@ -30,7 +30,7 @@ export default function CustomHeader({ title }: { title: string }) {
           </TouchableOpacity>
         </View>
         <View className="flex-2 items-center">
-          <Text className="text-3xl font-pbold text-primary text-center truncate">
+          <Text className="text-2xl font-psemibold text-primary text-center truncate">
             {title}
           </Text>
         </View>
@@ -39,13 +39,13 @@ export default function CustomHeader({ title }: { title: string }) {
             className="flex-row items-center mr-2"
             onPress={() => router.push("/(tabs)/(stack)/profile")}
           >
-            <Text className="mr-2 text-lg font-pmedium text-primary">
+            <Text className="mr-2 text-base font-pmedium text-primary">
               {user?.username || "User"}
             </Text>
-            <Ionicons name="person-circle-outline" size={36} color="#104911" />
+            <Ionicons name="person-circle-outline" size={28} color="#104911" />
           </TouchableOpacity>
           <TouchableOpacity onPress={logout}>
-            <Ionicons name="log-out-outline" size={36} color="#104911" />
+            <Ionicons name="log-out-outline" size={28} color="#104911" />
           </TouchableOpacity>
         </View>
       </View>

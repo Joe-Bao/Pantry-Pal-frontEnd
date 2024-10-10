@@ -55,7 +55,6 @@ export default function RegisterAdditional() {
           additionalData.intolerances = intolerances.split(',').map(item => item.trim()).filter(Boolean);
         }
 
-      console.log('Sending PATCH request with data:', JSON.stringify(additionalData));
       const userId = KeyToId(user.PK);
       await patchUser({
         path: { userId: userId },
