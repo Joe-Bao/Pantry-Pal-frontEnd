@@ -32,7 +32,7 @@ export default function AddItem() {
         name: itemName,
         quantity: parseFloat(quantity),
         unit,
-        price: parseFloat(price) || 0,
+        price: parseFloat(price),
         expiresAt: Math.floor(new Date(expiryDate).getTime() / 1000), // Convert to Unix timestamp
       };
 

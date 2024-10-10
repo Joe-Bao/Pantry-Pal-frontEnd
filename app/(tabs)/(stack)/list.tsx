@@ -5,6 +5,7 @@ import {
   FlatList,
   TouchableOpacity,
   RefreshControl,
+  Alert,
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import CustomButton from "@/components/CustomButton";
@@ -28,7 +29,6 @@ export default function ListDetails() {
   const [listDetails, setListDetails] = useState<ShoppingList | null>(null);
   const [items, setItems] = useState<Item[]>([]);
   const [error, setError] = useState<string>("");
-  const [isEditing, setIsEditing] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [refreshing, setRefreshing] = useState<boolean>(false);
 
@@ -67,14 +67,8 @@ export default function ListDetails() {
         path: { userId, listId },
         baseUrl: "http://localhost:8000",
       });
-      console.log("Raw response from server:", JSON.stringify(response, null, 2));
       if (Array.isArray(response.data)) {
-        const formattedItems = response.data.map(item => ({
-          ...item,
-          price: typeof item.price === 'number' && !isNaN(item.price) ? item.price : 0
-        }));
-        console.log("Formatted items:", JSON.stringify(formattedItems, null, 2));
-        setItems(formattedItems);
+        setItems(response.data);
       } else {
         throw new Error("Invalid response format for items");
       }
@@ -117,6 +111,42 @@ export default function ListDetails() {
     }
   };
 
+  const handleDeleteAllItems = async () => {
+    if (!user || !user.PK) return;
+    
+    Alert.alert(
+      "Delete All Items",
+      "Are you sure you want to delete all items from this list?",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: async () => {
+            setIsLoading(true);
+            try {
+              const userId = KeyToId(user.PK);
+              // Delete all items one by one
+              for (const item of items) {
+                await deleteListItem({
+                  path: { userId, listId, itemId: KeyToId(item.SK) },
+                  baseUrl: "http://localhost:8000",
+                });
+              }
+              // Clear the items state
+              setItems([]);
+            } catch (error) {
+              console.error("Failed to delete all items:", error);
+              setError("Failed to delete all items. Please try again.");
+            } finally {
+              setIsLoading(false);
+            }
+          }
+        }
+      ]
+    );
+  };
+
   const renderItem = ({ item }: { item: Item }) => (
     <View className="p-4 bg-secondary-25 rounded-lg mb-4 flex-row items-center">
       <View>
@@ -142,23 +172,8 @@ export default function ListDetails() {
         <Text className="text-sm text-gray-500">Quantity: {item.quantity} {item.unit}</Text>
       </View>
       <Text className="text-sm text-gray-500 ml-auto">
-        Price: ${item.price.toFixed(2)}
+        Price: ${item.price}
       </Text>
-      {isEditing && (
-        <TouchableOpacity
-          onPress={() => handleDeleteItem(KeyToId(item.SK))}
-          style={{
-            position: "absolute",
-            top: 3,
-            right: 3,
-            backgroundColor: "red",
-            borderRadius: 10,
-            padding: 4,
-          }}
-        >
-          <Ionicons name="close" size={16} color="white" />
-        </TouchableOpacity>
-      )}
     </View>
   );
 
@@ -169,12 +184,13 @@ export default function ListDetails() {
           {listDetails?.name || "Shopping List"}
         </Text>
         <CustomButton
-          title={isEditing ? "Done" : "Edit"}
-          handlePress={() => setIsEditing(!isEditing)}
-          containerStyles="py-2 px-4 bg-primary"
+          title="Delete All"
+          handlePress={handleDeleteAllItems}
+          containerStyles="py-2 px-4 bg-red-500"
           textStyles="text-white"
         />
       </View>
+
 
       <FlatList
         data={items}
