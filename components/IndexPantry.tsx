@@ -1,22 +1,70 @@
-import React from 'react';
-import { View, Text, FlatList } from 'react-native';
-
-const dummyPantryItems = [
-  { id: '1', name: 'Pasta', quantity: 2, unit: 'boxes' },
-  { id: '2', name: 'Tomato Sauce', quantity: 1, unit: 'jar' },
-  { id: '3', name: 'Olive Oil', quantity: 500, unit: 'ml' },
-  { id: '4', name: 'Onions', quantity: 3, unit: 'pcs' },
-];
+import React, { useState, useCallback } from 'react';
+import { View, Text, FlatList, ActivityIndicator } from 'react-native';
+import { useAuth } from '@/app/AuthContext';
+import { getAllUserItems } from '@/utils/api';
+import { Item } from '@/utils/api/types.gen';
+import { KeyToId } from '@/utils/client/format';
+import { useFocusEffect } from '@react-navigation/native';
 
 const IndexPantry = () => {
+  const [items, setItems] = useState<Item[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const { user } = useAuth();
+
+  const fetchPantryItems = useCallback(async () => {
+    if (!user || !user.PK) return;
+    setIsLoading(true);
+    setError(null);
+    try {
+      const userId = KeyToId(user.PK);
+      const response = await getAllUserItems({
+        path: { userId },
+        baseUrl: "http://localhost:8000",
+      });
+      if (Array.isArray(response.data)) {
+        setItems(response.data);
+      } else {
+        throw new Error("Invalid response format for items");
+      }
+    } catch (error) {
+      console.error("Failed to load pantry items:", error);
+      setError("Failed to load pantry items");
+    } finally {
+      setIsLoading(false);
+    }
+  }, [user]);
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchPantryItems();
+    }, [fetchPantryItems])
+  );
+
+  if (isLoading) {
+    return (
+      <View className="flex-1 bg-secondary/20 rounded-lg shadow-md justify-center items-center">
+        <ActivityIndicator size="large" color="#548C2F" />
+      </View>
+    );
+  }
+
+  if (error) {
+    return (
+      <View className="flex-1 bg-secondary/20 rounded-lg shadow-md justify-center items-center">
+        <Text className="text-red-500">{error}</Text>
+      </View>
+    );
+  }
+
   return (
     <View className="flex-1 bg-secondary/20 rounded-lg shadow-md">
       <FlatList
         ListHeaderComponent={
           <Text className="text-xl font-pbold text-primary p-4">My Pantry</Text>
         }
-        data={dummyPantryItems}
-        keyExtractor={(item) => item.id}
+        data={items}
+        keyExtractor={(item) => item.SK}
         renderItem={({ item }) => (
           <View className="flex-row justify-between bg-white p-3 mx-4 mb-3 rounded-md shadow-sm">
             <Text className="text-base font-pmedium text-primary">{item.name}</Text>

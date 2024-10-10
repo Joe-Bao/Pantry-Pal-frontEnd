@@ -1,9 +1,9 @@
 import React, { createContext, useState, useContext, useEffect } from "react";
 import * as SecureStore from "expo-secure-store";
 import { useRouter, useSegments } from "expo-router";
-import { loginUser, getUser, getAllUserLists, registerUser } from "@/utils/api";
+import { loginUser, getUser, getAllUserLists, registerUser, patchUser } from "@/utils/api";
 import { KeyToId } from "@/utils/client/format";
-import { User, ShoppingList, UserRegister } from "@/utils/api/types.gen";
+import { User, ShoppingList, UserRegister, PatchedUserInfoPatch } from "@/utils/api/types.gen";
 
 type AuthContextType = {
   isLoggedIn: boolean;
@@ -14,6 +14,7 @@ type AuthContextType = {
   fetchUserLists: () => Promise<ShoppingList[]>;
   register: (registerData: UserRegister) => Promise<void>;
   completeRegistration: () => void;
+  updateUser: (updatedUserData: PatchedUserInfoPatch) => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -132,6 +133,34 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     setIsLoggedIn(true);
   };
 
+  const updateUser = async (updatedUserData: PatchedUserInfoPatch) => {
+    try {
+      const token = await SecureStore.getItemAsync("userToken");
+      if (!token) throw new Error("No user token found");
+
+      const userId = token;
+      const response = await patchUser({
+        path: { userId },
+        body: updatedUserData,
+        baseUrl: "http://localhost:8000/",
+      });
+
+      if (response.data) {
+        setUser(prevUser => {
+          if (prevUser) {
+            return { ...prevUser, ...response.data };
+          }
+          return prevUser;
+        });
+      } else {
+        throw new Error("No data received from server");
+      }
+    } catch (error) {
+      console.error("Failed to update user:", error);
+      throw error;
+    }
+  };
+
   // Fetch user lists - working
   const fetchUserLists = async (): Promise<ShoppingList[]> => {
     try {
@@ -165,7 +194,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       logout, 
       fetchUserLists, 
       register,
-      completeRegistration 
+      completeRegistration,
+      updateUser
     }}>
       {children}
     </AuthContext.Provider>
