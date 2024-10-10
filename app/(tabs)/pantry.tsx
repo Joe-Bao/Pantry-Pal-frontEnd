@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { useFocusEffect } from '@react-navigation/native';
 import {
   View,
@@ -6,7 +6,6 @@ import {
   FlatList,
   TouchableOpacity,
   RefreshControl,
-  Alert,
 } from "react-native";
 import { useRouter } from "expo-router";
 import CustomButton from "@/components/CustomButton";
@@ -34,8 +33,6 @@ export default function PantryPage() {
       }
     }, [user])
   );
-  
-
 
   const loadPantryItems = async () => {
     if (!user || !user.PK) return;
@@ -91,58 +88,85 @@ export default function PantryPage() {
     }
   };
 
-  const renderItem = ({ item }: { item: Item }) => (
-    <View className="p-4 bg-secondary-25 rounded-lg mb-4 flex-row items-center">
-      <View className="flex-1">
-        <Text className="text-lg font-pregular">{item.name}</Text>
-        <Text className="text-sm text-gray-500">Quantity: {item.quantity} {item.unit}</Text>
-        <Text className="text-sm text-gray-500">Expires: {new Date(item.expiresAt * 1000).toLocaleDateString()}</Text>
+  const renderItem = ({ item }: { item: Item }) => {
+    const currentDate = new Date();
+    const expirationDate = new Date(item.expiresAt * 1000);
+    const oneWeekInMs = 7 * 24 * 60 * 60 * 1000; // one week in milliseconds
+    const isExpiringSoon = expirationDate.getTime() - currentDate.getTime() < oneWeekInMs;
+  
+    return (
+      <View className="mb-4 p-4 bg-white rounded-lg shadow-sm">
+        <View className="flex-row justify-between items-center">
+          <View className="flex-1">
+            <Text className="text-lg font-psemibold text-primary">
+              {Math.floor(item.quantity)} {item.unit} {item.name}
+            </Text>
+            <Text
+              className={`text-sm ${isExpiringSoon ? 'text-red-500' : 'text-gray-500'}`}
+            >
+              Expires: {expirationDate.toLocaleDateString()}
+            </Text>
+          </View>
+          <TouchableOpacity
+            onPress={() => handleDeleteItem(KeyToId(item.SK))}
+            className="bg-red-500 rounded-lg py-2 px-3"
+            activeOpacity={0.7}
+          >
+            <Text className="text-white font-psemibold text-base">Delete</Text>
+          </TouchableOpacity>
+        </View>
       </View>
-      <Text className="text-sm text-gray-500 mr-4">
-        Price: ${item.price}
-      </Text>
-      <TouchableOpacity
-        onPress={() => handleDeleteItem(KeyToId(item.SK))}
-        className="bg-red-500 p-2 rounded"
-      >
-        <Text className="text-white">Delete</Text>
-      </TouchableOpacity>
-    </View>
-  );
+    );
+  };
+  
+  
 
   return (
-    <View className="flex-1 p-4">
-      <Text className="text-2xl font-pbold text-primary mb-5">My Pantry</Text>
+    <View className="flex-1 bg-white p-6">
+      <View className="flex-1">
+          <View className="flex-1 space-y-4">
+            {/* Items Bubble */}
+            <View className="flex-1 bg-highlight-25 rounded-3xl p-4">
+                <Text className="text-2xl font-psemibold text-primary mb-4">My Pantry</Text>
+                {isLoading && !refreshing ? (
+                  <Text className="text-center text-primary mt-4">Loading...</Text>
+                ) : (
+                  <FlatList
+                    data={items}
+                    keyExtractor={(item) => item.SK}
+                    renderItem={renderItem}
+                    ListEmptyComponent={
+                      <Text className="text-center text-primary mt-4">No items found. Create one below!</Text>
+                    }
+                    refreshControl={
+                      <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+                    }
+                    contentContainerStyle={{ paddingTop: 8 }}
+                  />
+                )}
+            </View>
 
-      <FlatList
-        data={items}
-        keyExtractor={(item) => item.SK}
-        renderItem={renderItem}
-        ListEmptyComponent={
-          <Text className="text-gray-500">No items in your pantry yet</Text>
-        }
-        className="mb-5"
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-        }
-      />
+            {error ? <Text className="text-red-500 mb-4">{error}</Text> : null}
 
-      {error ? <Text className="text-red-500 mb-4">{error}</Text> : null}
-
-      <View className="mt-auto">
-        <CustomButton
-          title="Add Item to Pantry"
-          handlePress={handleAddItem}
-          containerStyles="py-3 px-5 bg-primary mb-4"
-          textStyles="text-white"
-          isLoading={isLoading}
-        />
-        <CustomButton
-          title="Go to Scan Page"
-          handlePress={() => router.push("/(scan)/scan")}
-          containerStyles="py-3 px-5 bg-secondary mb-4"
-          textStyles="text-white"
-        />
+            {/* Buttons Bubble */}
+            <View className="bg-secondary-50/20 items-center rounded-3xl p-4">
+              <View className="flex-row items-cente p-2">
+                <CustomButton
+                  title="Add Item to Pantry"
+                  handlePress={handleAddItem}
+                  containerStyles="py-3 px-20 mr-4 bg-primary"
+                  textStyles="text-white"
+                  isLoading={isLoading}
+                />
+                <CustomButton
+                  title="Go to Scan Page"
+                  handlePress={() => router.push("/(scan)/scan")}
+                  containerStyles="py-3 px-20 ml-4 bg-secondary"
+                  textStyles="text-white"
+                />
+              </View>
+            </View>
+          </View>
       </View>
     </View>
   );

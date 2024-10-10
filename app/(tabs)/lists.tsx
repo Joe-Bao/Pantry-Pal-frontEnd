@@ -17,7 +17,6 @@ import { useAuth } from "@/app/AuthContext";
 import { ShoppingList } from "@/utils/api/types.gen";
 import { KeyToId } from "@/utils/client/format";
 import { createUserList, deleteUserList } from "@/utils/api";
-import { Ionicons } from '@expo/vector-icons';
 
 export default function Lists() {
   const [lists, setLists] = useState<ShoppingList[]>([]);
@@ -144,7 +143,7 @@ export default function Lists() {
             <View className="flex-1 space-y-4">
               {/* Lists Bubble */}
               <View className="flex-1 bg-highlight-25 rounded-3xl p-4">
-                <Text className="text-2xl font-psemibold text-primary mb-4">All Shopping Lists</Text>
+                <Text className="text-2xl font-psemibold text-primary mb-4">My Shopping Lists</Text>
                 {isLoading && !refreshing ? (
                   <Text className="text-center text-primary mt-4">Loading...</Text>
                 ) : (
@@ -158,7 +157,7 @@ export default function Lists() {
                       <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
                     }
                     ListEmptyComponent={
-                      <Text className="text-center text-primary mt-4">No lists found. Create one above!</Text>
+                      <Text className="text-center text-primary mt-4">No lists found. Create one below!</Text>
                     }
                   />
                 )}
@@ -176,8 +175,8 @@ export default function Lists() {
                   <CustomButton
                     title="Add New List"
                     handlePress={handleAddList}
-                    containerStyles="py-2 px-8 h-[50px]" // Adjusted height and padding
-                    textStyles="text-m" // Reduced text size
+                    containerStyles="py-2 bg-secondary px-8 h-[50px]"
+                    textStyles="text-m text-white"
                     isLoading={isLoading}
                   />
                 </View>
