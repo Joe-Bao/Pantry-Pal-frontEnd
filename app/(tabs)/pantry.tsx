@@ -1,117 +1,149 @@
-import { View, Text, ScrollView, TouchableOpacity, Button } from "react-native";
-import React, { useState } from "react";
-import { SafeAreaView } from "react-native-safe-area-context";
-import CategoryButton from "@/components/CategoryButton";
+import React, { useEffect, useState } from "react";
+import { useFocusEffect } from '@react-navigation/native';
+import {
+  View,
+  Text,
+  FlatList,
+  TouchableOpacity,
+  RefreshControl,
+  Alert,
+} from "react-native";
 import { useRouter } from "expo-router";
-
-const categoriesData = [
-  {
-    id: "1",
-    title: "Fruits",
-    items: [
-      { name: "Apples", expiry: 7, current: 3 },
-      { name: "Bananas", expiry: 3, current: 2 },
-      { name: "Oranges", expiry: 14, current: 7 },
-    ],
-  },
-  {
-    id: "2",
-    title: "Vegetables",
-    items: [
-      { name: "Carrots", expiry: 10, current: 5 },
-      { name: "Broccoli", expiry: 5, current: 5 },
-    ],
-  },
-  {
-    id: "3",
-    title: "Grains",
-    items: [
-      { name: "Rice", expiry: 365, current: -1 },
-      { name: "Pasta", expiry: 180, current: -3 },
-      { name: "Oats", expiry: 150, current: 5 },
-    ],
-  },
-];
+import CustomButton from "@/components/CustomButton";
+import { useAuth } from "@/app/AuthContext";
+import { KeyToId } from "@/utils/client/format";
+import { 
+  getAllUserItems,
+  deleteUserItem
+} from "@/utils/api";
+import { Item } from "@/utils/api/types.gen";
 
 export default function PantryPage() {
-  const [expandedCategories, setExpandedCategories] = useState<
-    Record<string, boolean>
-  >({});
   const router = useRouter();
+  const { user } = useAuth();
 
-  const handleToggleCategory = (categoryId: string) => {
-    setExpandedCategories((prevState) => ({
-      ...prevState,
-      [categoryId]: !prevState[categoryId],
-    }));
+  const [items, setItems] = useState<Item[]>([]);
+  const [error, setError] = useState<string>("");
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [refreshing, setRefreshing] = useState<boolean>(false);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      if (user && user.PK) {
+        loadPantryItems();
+      }
+    }, [user])
+  );
+  
+
+
+  const loadPantryItems = async () => {
+    if (!user || !user.PK) return;
+    setIsLoading(true);
+    setError("");
+    try {
+      const userId = KeyToId(user.PK);
+      const response = await getAllUserItems({
+        path: { userId },
+        baseUrl: "http://localhost:8000",
+      });
+      if (Array.isArray(response.data)) {
+        setItems(response.data);
+      } else {
+        throw new Error("Invalid response format for items");
+      }
+    } catch (error) {
+      console.error("Failed to load pantry items:", error);
+      setError("Failed to load pantry items. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const handleItemPress = (item: {
-    name: string;
-    expiry: number;
-    current: number;
-  }) => {
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await loadPantryItems();
+    setRefreshing(false);
+  };
+
+  const handleAddItem = async () => {
     router.push({
-      pathname: "/(tabs)/(stack)/item",
-      params: { item: JSON.stringify(item) },
+      pathname: "/(tabs)/(stack)/add-item",
+      params: { listId: "pantry", listName: "Pantry" }
     });
   };
+  
+  const handleDeleteItem = async (itemId: string) => {
+    if (!user || !user.PK) return;
+    setIsLoading(true);
+    try {
+      const userId = KeyToId(user.PK);
+      await deleteUserItem({
+        path: { userId, itemId },
+        baseUrl: "http://localhost:8000",
+      });
+      setItems((prevItems) => prevItems.filter((item) => KeyToId(item.SK) !== itemId));
+    } catch (error) {
+      console.error("Failed to delete item:", error);
+      setError("Failed to delete item. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
-  const handleAddItem = (item: {
-    name: string;
-    expiry: number;
-    current: number;
-  }) => {};
+  const renderItem = ({ item }: { item: Item }) => (
+    <View className="p-4 bg-secondary-25 rounded-lg mb-4 flex-row items-center">
+      <View className="flex-1">
+        <Text className="text-lg font-pregular">{item.name}</Text>
+        <Text className="text-sm text-gray-500">Quantity: {item.quantity} {item.unit}</Text>
+        <Text className="text-sm text-gray-500">Expires: {new Date(item.expiresAt * 1000).toLocaleDateString()}</Text>
+      </View>
+      <Text className="text-sm text-gray-500 mr-4">
+        Price: ${item.price}
+      </Text>
+      <TouchableOpacity
+        onPress={() => handleDeleteItem(KeyToId(item.SK))}
+        className="bg-red-500 p-2 rounded"
+      >
+        <Text className="text-white">Delete</Text>
+      </TouchableOpacity>
+    </View>
+  );
 
   return (
-    <SafeAreaView className="flex-1 p-4">
-      <ScrollView>
-        <Button
+    <View className="flex-1 p-4">
+      <Text className="text-2xl font-pbold text-primary mb-5">My Pantry</Text>
+
+      <FlatList
+        data={items}
+        keyExtractor={(item) => item.SK}
+        renderItem={renderItem}
+        ListEmptyComponent={
+          <Text className="text-gray-500">No items in your pantry yet</Text>
+        }
+        className="mb-5"
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
+      />
+
+      {error ? <Text className="text-red-500 mb-4">{error}</Text> : null}
+
+      <View className="mt-auto">
+        <CustomButton
+          title="Add Item to Pantry"
+          handlePress={handleAddItem}
+          containerStyles="py-3 px-5 bg-primary mb-4"
+          textStyles="text-white"
+          isLoading={isLoading}
+        />
+        <CustomButton
           title="Go to Scan Page"
-          onPress={() => router.push("/(scan)/scan")} // use `router.push` navigate to `scan` page
-          color="#007bff"
+          handlePress={() => router.push("/(scan)/scan")}
+          containerStyles="py-3 px-5 bg-secondary mb-4"
+          textStyles="text-white"
         />
-        <Button
-          title="Add Item"
-          onPress={() => router.push("/(tabs)/(stack)/add-item")}
-          color="#28a745"
-        />
-        {categoriesData.map((category) => (
-          <View key={category.id} className="mb-4">
-            <CategoryButton
-              category={category}
-              isExpanded={expandedCategories[category.id] || false}
-              onPress={() => handleToggleCategory(category.id)}
-            />
-            {expandedCategories[category.id] && (
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                className="mt-2"
-                contentContainerStyle={{
-                  flexDirection: "row",
-                  flexWrap: "wrap",
-                }}
-              >
-                {category.items.map((item, index) => (
-                  <TouchableOpacity
-                    key={index}
-                    className="w-36 h-36 bg-secondary rounded-lg justify-center items-center m-2"
-                    onPress={() => handleItemPress(item)}
-                  >
-                    <Text className="text-base text-white font-semibold">
-                      {item.name}
-                    </Text>
-                    <Text className="text-sm text-red-500 mt-1">
-                      {item.current} days until expiry
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
-            )}
-          </View>
-        ))}
-      </ScrollView>
-    </SafeAreaView>
+      </View>
+    </View>
   );
 }

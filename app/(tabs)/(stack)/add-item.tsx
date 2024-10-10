@@ -1,9 +1,10 @@
-import React, { useState } from "react";
+import React, { useState, useCallback } from "react";
 import { View, Text, SafeAreaView, ScrollView, Alert } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { useFocusEffect } from '@react-navigation/native';
 import CustomButton from "@/components/CustomButton";
 import FormField from "@/components/FormField";
-import { createListItem } from "@/utils/api/services.gen";
+import { createListItem, createUserItem } from "@/utils/api/services.gen";
 import { ItemCreate } from "@/utils/api/types.gen";
 import { useAuth } from "@/app/AuthContext";
 import { KeyToId } from "@/utils/client/format";
@@ -18,6 +19,23 @@ export default function AddItem() {
   const [price, setPrice] = useState("");
   const [expiryDate, setExpiryDate] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Function to reset form fields
+  const resetForm = useCallback(() => {
+    setItemName("");
+    setQuantity("");
+    setUnit("");
+    setPrice("");
+    setExpiryDate("");
+    setIsSubmitting(false);
+  }, []);
+
+  // Use useFocusEffect to reset form when the screen comes into focus
+  useFocusEffect(
+    useCallback(() => {
+      resetForm();
+    }, [resetForm])
+  );
 
   const handleAddItem = async () => {
     if (!user || !listId) {
@@ -38,14 +56,30 @@ export default function AddItem() {
 
       const userId = KeyToId(user.PK);
 
-      await createListItem({
-        body: newItem,
-        path: { userId, listId },
-        baseUrl: "http://localhost:8000/",
-      });
+      if (listId === "pantry") {
+        await createUserItem({
+          body: newItem,
+          path: { userId },
+          baseUrl: "http://localhost:8000/",
+        });
 
-      Alert.alert("Success", "Item added successfully");
-      router.push(`/(tabs)/(stack)/list?id=${listId}`);
+        Alert.alert("Success", "Item added to pantry successfully");
+        router.push(`/(tabs)/pantry`);
+
+      } else {
+        await createListItem({
+          body: newItem,
+          path: { userId, listId },
+          baseUrl: "http://localhost:8000/",
+        });
+
+        Alert.alert("Success", "Item added successfully");
+        router.push(`/(tabs)/(stack)/list?id=${listId}`);
+      }
+
+      // Reset form after successful submission
+      resetForm();
+
     } catch (error) {
       console.error("Error adding item:", error);
       Alert.alert("Error", "Failed to add item. Please try again.");

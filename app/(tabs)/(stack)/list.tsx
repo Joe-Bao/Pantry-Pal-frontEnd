@@ -9,7 +9,6 @@ import {
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import CustomButton from "@/components/CustomButton";
-import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "@/app/AuthContext";
 import { KeyToId } from "@/utils/client/format";
 import { 
