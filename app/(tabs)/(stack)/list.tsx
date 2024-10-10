@@ -180,8 +180,8 @@ export default function ListDetails() {
   };
 
   const renderItem = ({ item }: { item: Item }) => (
-    <View className="p-4 bg-secondary-25 rounded-lg mb-4 flex-row items-center">
-      <View>
+    <View className="mb-4 p-4 bg-white rounded-lg shadow-sm">
+      <View className="flex-row justify-between items-center">
         <TouchableOpacity
           onPress={() => handleBuyItem(KeyToId(item.SK))}
           className="mr-4"
@@ -197,69 +197,77 @@ export default function ListDetails() {
         >
           <Text className="text-black">✓</Text>
         </TouchableOpacity>
-      </View>
-
-      <View>
-        <Text className="text-lg font-pregular">{item.name}</Text>
-        <Text className="text-sm text-gray-500">Quantity: {item.quantity} {item.unit}</Text>
-      </View>
-      <Text className="text-sm text-gray-500 mr-4 ml-auto">
-        Price: ${item.price}
-      </Text>
-      <TouchableOpacity
-            onPress={() => handleDeleteItem(KeyToId(item.SK))}
-            className="bg-red-500 rounded-lg py-2 px-3"
-            activeOpacity={0.7}
-          >
-            <Text className="text-white font-psemibold text-base">Delete</Text>
+        <View className="flex-1 mr-4">
+          <Text className="text-lg font-psemibold text-primary">{item.name}</Text>
+          <Text className="text-sm text-gray-500">
+            Quantity: {item.quantity} {item.unit} | Price: ${item.price}
+          </Text>
+        </View>
+        <TouchableOpacity
+          onPress={() => handleDeleteItem(KeyToId(item.SK))}
+          className="bg-red-500 rounded-lg py-2 px-3"
+          activeOpacity={0.7}
+        >
+          <Text className="text-white font-psemibold text-base">Delete</Text>
         </TouchableOpacity>
+      </View>
     </View>
   );
 
   return (
-    <View className="flex-1 p-4">
-      <View className="flex-row items-center justify-between mb-5">
-        <Text className="text-2xl font-pbold text-primary flex-1">
-          {listDetails?.name || "Shopping List"}
-        </Text>
-      </View>
+    <View className="flex-1 p-6">
+      <View className="flex-1">
+        <View className="flex-1 space-y-4">
+          {/* Items Bubble */}
+          <View className="flex-1 bg-highlight-25 rounded-3xl p-4">
+            <Text className="text-2xl font-psemibold text-primary mb-4">
+              {listDetails?.name || "Shopping List"}
+            </Text>
+            {isLoading && !refreshing ? (
+              <Text className="text-center text-primary mt-4">Loading...</Text>
+            ) : (
+              <FlatList
+                data={items}
+                keyExtractor={(item) => item.SK}
+                renderItem={renderItem}
+                ListEmptyComponent={
+                  <Text className="text-center text-primary mt-4">No items added yet. Add one below!</Text>
+                }
+                refreshControl={
+                  <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+                }
+                contentContainerStyle={{ paddingTop: 8 }}
+              />
+            )}
+          </View>
 
+          {error ? <Text className="text-red-500 mb-4">{error}</Text> : null}
 
-      <FlatList
-        data={items}
-        keyExtractor={(item) => item.SK}
-        renderItem={renderItem}
-        ListEmptyComponent={
-          <Text className="text-gray-500">No items added yet</Text>
-        }
-        className="mb-5"
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-        }
-      />
-
-      {error ? <Text className="text-red-500 mb-4">{error}</Text> : null}
-
-      <View className="mt-auto">
-        <CustomButton
-          title="Add Item"
-          handlePress={handleAddItem}
-          containerStyles="py-3 px-5 bg-primary mb-4"
-          textStyles="text-white"
-          isLoading={isLoading}
-        />
-        <CustomButton
-          title="Back to Lists"
-          handlePress={() => router.push(`/(tabs)/lists`)}
-          containerStyles="py-3 px-5 bg-secondary mb-4"
-          textStyles="text-white"
-        />
-        <CustomButton
-          title="Delete All"
-          handlePress={handleDeleteAllItems}
-          containerStyles="py-3 px-5 bg-red-500"
-          textStyles="text-white"
-        />
+          {/* Buttons Bubble */}
+          <View className="bg-secondary-50/50 items-center rounded-3xl p-4">
+            <View className="flex-row items-center p-2">
+              <CustomButton
+                title="Add Item"
+                handlePress={handleAddItem}
+                containerStyles="py-3 px-5 mr-2 bg-primary"
+                textStyles="text-white"
+                isLoading={isLoading}
+              />
+              <CustomButton
+                title="Back to Lists"
+                handlePress={() => router.push(`/(tabs)/lists`)}
+                containerStyles="py-3 px-5 mx-2 bg-secondary"
+                textStyles="text-white"
+              />
+              <CustomButton
+                title="Delete All"
+                handlePress={handleDeleteAllItems}
+                containerStyles="py-3 px-5 ml-2 bg-red-500"
+                textStyles="text-white"
+              />
+            </View>
+          </View>
+        </View>
       </View>
     </View>
   );

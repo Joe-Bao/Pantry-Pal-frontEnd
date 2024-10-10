@@ -56,6 +56,7 @@ export default function AddItem() {
 
       const userId = KeyToId(user.PK);
 
+      // add to pantry
       if (listId === "pantry") {
         await createUserItem({
           body: newItem,
@@ -66,6 +67,7 @@ export default function AddItem() {
         Alert.alert("Success", "Item added to pantry successfully");
         router.push(`/(tabs)/pantry`);
 
+      // add to shopping list
       } else {
         await createListItem({
           body: newItem,
