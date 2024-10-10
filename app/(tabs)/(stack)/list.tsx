@@ -14,9 +14,10 @@ import { KeyToId } from "@/utils/client/format";
 import { 
   getUserList, 
   getAllListItems, 
-  deleteListItem 
+  deleteListItem, 
+  createUserItem
 } from "@/utils/api";
-import { Item, ShoppingList } from "@/utils/api/types.gen";
+import { Item, ItemCreate, ShoppingList } from "@/utils/api/types.gen";
 
 export default function ListDetails() {
   const params = useLocalSearchParams();
@@ -110,6 +111,38 @@ export default function ListDetails() {
     }
   };
 
+  const handleBuyItem = async (itemId: string) => {
+    if (!user || !user.PK) return;
+    setIsLoading(true);
+    try {
+      const userId = KeyToId(user.PK);
+      const filteredItem = items.find(item => KeyToId(item.SK) === itemId);
+
+      if (!filteredItem) {
+        throw new Error("Item not found");
+      }
+      
+      const newItem: ItemCreate = {
+        name: filteredItem.name,
+        quantity: filteredItem.quantity,
+        unit: filteredItem.unit,
+        price: filteredItem.price,
+        expiresAt: filteredItem.expiresAt,
+      };
+
+      await createUserItem({
+        body: newItem,
+        path: { userId },
+        baseUrl: "http://localhost:8000/",
+      });
+    } catch (error) {
+      console.error("Error adding item:", error);
+      Alert.alert("Error", "Failed to add item. Please try again.");
+    } finally {
+      handleDeleteItem(itemId);
+    }
+  }
+
   const handleDeleteAllItems = async () => {
     if (!user || !user.PK) return;
     
@@ -150,7 +183,7 @@ export default function ListDetails() {
     <View className="p-4 bg-secondary-25 rounded-lg mb-4 flex-row items-center">
       <View>
         <TouchableOpacity
-          onPress={() => handleDeleteItem(KeyToId(item.SK))}
+          onPress={() => handleBuyItem(KeyToId(item.SK))}
           className="mr-4"
           style={{
             width: 40,
@@ -170,9 +203,16 @@ export default function ListDetails() {
         <Text className="text-lg font-pregular">{item.name}</Text>
         <Text className="text-sm text-gray-500">Quantity: {item.quantity} {item.unit}</Text>
       </View>
-      <Text className="text-sm text-gray-500 ml-auto">
+      <Text className="text-sm text-gray-500 mr-4 ml-auto">
         Price: ${item.price}
       </Text>
+      <TouchableOpacity
+            onPress={() => handleDeleteItem(KeyToId(item.SK))}
+            className="bg-red-500 rounded-lg py-2 px-3"
+            activeOpacity={0.7}
+          >
+            <Text className="text-white font-psemibold text-base">Delete</Text>
+        </TouchableOpacity>
     </View>
   );
 
@@ -182,12 +222,6 @@ export default function ListDetails() {
         <Text className="text-2xl font-pbold text-primary flex-1">
           {listDetails?.name || "Shopping List"}
         </Text>
-        <CustomButton
-          title="Delete All"
-          handlePress={handleDeleteAllItems}
-          containerStyles="py-2 px-4 bg-red-500"
-          textStyles="text-white"
-        />
       </View>
 
 
@@ -217,7 +251,13 @@ export default function ListDetails() {
         <CustomButton
           title="Back to Lists"
           handlePress={() => router.push(`/(tabs)/lists`)}
-          containerStyles="py-3 px-5 bg-secondary"
+          containerStyles="py-3 px-5 bg-secondary mb-4"
+          textStyles="text-white"
+        />
+        <CustomButton
+          title="Delete All"
+          handlePress={handleDeleteAllItems}
+          containerStyles="py-3 px-5 bg-red-500"
           textStyles="text-white"
         />
       </View>
