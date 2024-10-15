@@ -79,7 +79,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         body: { username, password },
         baseUrl: "http://localhost:8000/",
       });
-      const user = await response.data;
+      const user = response.data;
 
       // if user undefined throw error
       if (!user) throw new Error("No user available");
