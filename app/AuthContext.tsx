@@ -77,7 +77,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       // Here, make an API call to validate credentials
       const response = await loginUser({
         body: { username, password },
-        baseUrl: "http://localhost:8000/",
+        baseUrl: "http://localhost:8000",
       });
       const user = response.data;
 
