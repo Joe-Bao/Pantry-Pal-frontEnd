@@ -65,11 +65,11 @@ export default function Lists() {
     try {
       const userId = KeyToId(user.PK);
       const requestBody = { name: newListName.trim() };
-      
+
       const response = await createUserList({
         body: requestBody,
         path: { userId: userId },
-        baseUrl: "http://localhost:8000",
+        baseUrl: "https://capable-vulture-pure.ngrok-free.app",
       });
       if (response.data) {
         setLists((prevLists) => [...prevLists, response.data]);
@@ -96,9 +96,11 @@ export default function Lists() {
       const userId = KeyToId(user.PK);
       await deleteUserList({
         path: { userId: userId, listId: listId },
-        baseUrl: "http://localhost:8000",
+        baseUrl: "https://capable-vulture-pure.ngrok-free.app",
       });
-      setLists((prevLists) => prevLists.filter((list) => KeyToId(list.SK) !== listId));
+      setLists((prevLists) =>
+        prevLists.filter((list) => KeyToId(list.SK) !== listId)
+      );
     } catch (error: unknown) {
       console.error("Failed to delete list:", error);
       setError("Failed to delete list. Please try again.");
@@ -106,7 +108,7 @@ export default function Lists() {
       setIsLoading(false);
     }
   };
-  
+
   const renderItem = ({ item }: { item: ShoppingList }) => (
     <View key={item.SK} className="mb-4 p-4 bg-white rounded-lg shadow-sm">
       <TouchableOpacity
@@ -114,7 +116,9 @@ export default function Lists() {
         onPress={() => router.push(`/(stack)/list?id=${KeyToId(item.SK)}`)}
       >
         <View>
-          <Text className="text-lg font-psemibold text-primary">{item.name}</Text>
+          <Text className="text-lg font-psemibold text-primary">
+            {item.name}
+          </Text>
           <Text className="text-sm text-gray-500">
             Created: {new Date(item.createdAt * 1000).toLocaleDateString()}
           </Text>
@@ -143,9 +147,13 @@ export default function Lists() {
             <View className="flex-1 space-y-4">
               {/* Lists Bubble */}
               <View className="flex-1 bg-secondary-50/20 rounded-3xl p-4">
-                <Text className="text-2xl font-psemibold text-primary mb-4">My Shopping Lists</Text>
+                <Text className="text-2xl font-psemibold text-primary mb-4">
+                  My Shopping Lists
+                </Text>
                 {isLoading && !refreshing ? (
-                  <Text className="text-center text-primary mt-4">Loading...</Text>
+                  <Text className="text-center text-primary mt-4">
+                    Loading...
+                  </Text>
                 ) : (
                   <FlatList
                     data={lists}
@@ -154,10 +162,15 @@ export default function Lists() {
                     contentContainerStyle={{ paddingTop: 8 }}
                     keyboardShouldPersistTaps="handled"
                     refreshControl={
-                      <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+                      <RefreshControl
+                        refreshing={refreshing}
+                        onRefresh={onRefresh}
+                      />
                     }
                     ListEmptyComponent={
-                      <Text className="text-center text-primary mt-4">No lists found. Create one below!</Text>
+                      <Text className="text-center text-primary mt-4">
+                        No lists found. Create one below!
+                      </Text>
                     }
                   />
                 )}
@@ -180,7 +193,9 @@ export default function Lists() {
                     isLoading={isLoading}
                   />
                 </View>
-                {error ? <Text className="text-red-500 mt-2">{error}</Text> : null}
+                {error ? (
+                  <Text className="text-red-500 mt-2">{error}</Text>
+                ) : null}
               </View>
             </View>
           </View>

@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, TextInput, ScrollView, Alert } from 'react-native';
-import { useAuth } from '../../AuthContext';
-import { patchUser } from '@/utils/api';
-import { PatchedUserInfoPatch } from '@/utils/api/types.gen';
-import CustomButton from '@/components/CustomButton';
-import { KeyToId } from '@/utils/client/format';
+import React, { useState, useEffect } from "react";
+import { View, Text, TextInput, ScrollView, Alert } from "react-native";
+import { useAuth } from "../../AuthContext";
+import { patchUser } from "@/utils/api";
+import { PatchedUserInfoPatch } from "@/utils/api/types.gen";
+import CustomButton from "@/components/CustomButton";
+import { KeyToId } from "@/utils/client/format";
 
 export default function ProfilePage() {
   const { user, logout, updateUser } = useAuth();
@@ -22,8 +22,11 @@ export default function ProfilePage() {
     }
   }, [user]);
 
-  const handleChange = (field: keyof PatchedUserInfoPatch, value: string | string[]) => {
-    setEditedUser(prev => ({ ...prev, [field]: value }));
+  const handleChange = (
+    field: keyof PatchedUserInfoPatch,
+    value: string | string[]
+  ) => {
+    setEditedUser((prev) => ({ ...prev, [field]: value }));
   };
 
   const handleSave = async () => {
@@ -33,7 +36,7 @@ export default function ProfilePage() {
         const response = await patchUser({
           path: { userId: userId },
           body: editedUser,
-          baseUrl: "http://localhost:8000/",
+          baseUrl: "https://capable-vulture-pure.ngrok-free.app",
         });
         if (response.data) {
           updateUser(response.data);
@@ -41,12 +44,11 @@ export default function ProfilePage() {
           setIsEditing(false);
         }
       } catch (error) {
-        console.error('Failed to update user:', error);
+        console.error("Failed to update user:", error);
         Alert.alert("Error", "Failed to update profile. Please try again.");
       }
     }
   };
-
 
   if (!user) {
     return <Text className="text-center mt-4">Loading...</Text>;
@@ -55,7 +57,7 @@ export default function ProfilePage() {
   return (
     <ScrollView className="flex-1 p-4">
       <Text className="text-2xl font-pbold text-primary mb-6">Profile</Text>
-      
+
       <View className="mb-4">
         <Text className="text-lg font-pbold mb-1">Username:</Text>
         <Text className="text-lg">{user.username}</Text>
@@ -67,7 +69,7 @@ export default function ProfilePage() {
           <TextInput
             className="border border-gray-300 rounded-lg p-2 text-lg"
             value={editedUser.email}
-            onChangeText={(text) => handleChange('email', text)}
+            onChangeText={(text) => handleChange("email", text)}
           />
         ) : (
           <Text className="text-lg">{user.email}</Text>
@@ -84,11 +86,11 @@ export default function ProfilePage() {
         {isEditing ? (
           <TextInput
             className="border border-gray-300 rounded-lg p-2 text-lg"
-            value={editedUser.allergies?.join(', ')}
-            onChangeText={(text) => handleChange('allergies', text.split(', '))}
+            value={editedUser.allergies?.join(", ")}
+            onChangeText={(text) => handleChange("allergies", text.split(", "))}
           />
         ) : (
-          <Text className="text-lg">{user.allergies.join(', ')}</Text>
+          <Text className="text-lg">{user.allergies.join(", ")}</Text>
         )}
       </View>
 
@@ -97,11 +99,11 @@ export default function ProfilePage() {
         {isEditing ? (
           <TextInput
             className="border border-gray-300 rounded-lg p-2 text-lg"
-            value={editedUser.diets?.join(', ')}
-            onChangeText={(text) => handleChange('diets', text.split(', '))}
+            value={editedUser.diets?.join(", ")}
+            onChangeText={(text) => handleChange("diets", text.split(", "))}
           />
         ) : (
-          <Text className="text-lg">{user.diets.join(', ')}</Text>
+          <Text className="text-lg">{user.diets.join(", ")}</Text>
         )}
       </View>
 
@@ -110,11 +112,13 @@ export default function ProfilePage() {
         {isEditing ? (
           <TextInput
             className="border border-gray-300 rounded-lg p-2 text-lg"
-            value={editedUser.intolerances?.join(', ')}
-            onChangeText={(text) => handleChange('intolerances', text.split(', '))}
+            value={editedUser.intolerances?.join(", ")}
+            onChangeText={(text) =>
+              handleChange("intolerances", text.split(", "))
+            }
           />
         ) : (
-          <Text className="text-lg">{user.intolerances.join(', ')}</Text>
+          <Text className="text-lg">{user.intolerances.join(", ")}</Text>
         )}
       </View>
 

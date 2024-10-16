@@ -11,11 +11,11 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import CustomButton from "@/components/CustomButton";
 import { useAuth } from "@/app/AuthContext";
 import { KeyToId } from "@/utils/client/format";
-import { 
-  getUserList, 
-  getAllListItems, 
-  deleteListItem, 
-  createUserItem
+import {
+  getUserList,
+  getAllListItems,
+  deleteListItem,
+  createUserItem,
 } from "@/utils/api";
 import { Item, ItemCreate, ShoppingList } from "@/utils/api/types.gen";
 
@@ -45,7 +45,7 @@ export default function ListDetails() {
       const userId = KeyToId(user.PK);
       const response = await getUserList({
         path: { userId, listId },
-        baseUrl: "http://localhost:8000",
+        baseUrl: "https://capable-vulture-pure.ngrok-free.app",
       });
       if (response.data) {
         setListDetails(response.data);
@@ -65,7 +65,7 @@ export default function ListDetails() {
       const userId = KeyToId(user.PK);
       const response = await getAllListItems({
         path: { userId, listId },
-        baseUrl: "http://localhost:8000",
+        baseUrl: "https://capable-vulture-pure.ngrok-free.app",
       });
       if (Array.isArray(response.data)) {
         setItems(response.data);
@@ -89,10 +89,10 @@ export default function ListDetails() {
   const handleAddItem = async () => {
     router.push({
       pathname: "/(tabs)/(stack)/add-item",
-      params: { listId, listName: listDetails?.name || "Shopping List" }
+      params: { listId, listName: listDetails?.name || "Shopping List" },
     });
   };
-  
+
   const handleDeleteItem = async (itemId: string) => {
     if (!user || !user.PK) return;
     setIsLoading(true);
@@ -100,9 +100,11 @@ export default function ListDetails() {
       const userId = KeyToId(user.PK);
       await deleteListItem({
         path: { userId, listId, itemId },
-        baseUrl: "http://localhost:8000",
+        baseUrl: "https://capable-vulture-pure.ngrok-free.app",
       });
-      setItems((prevItems) => prevItems.filter((item) => KeyToId(item.SK) !== itemId));
+      setItems((prevItems) =>
+        prevItems.filter((item) => KeyToId(item.SK) !== itemId)
+      );
     } catch (error) {
       console.error("Failed to delete item:", error);
       setError("Failed to delete item. Please try again.");
@@ -116,12 +118,12 @@ export default function ListDetails() {
     setIsLoading(true);
     try {
       const userId = KeyToId(user.PK);
-      const filteredItem = items.find(item => KeyToId(item.SK) === itemId);
+      const filteredItem = items.find((item) => KeyToId(item.SK) === itemId);
 
       if (!filteredItem) {
         throw new Error("Item not found");
       }
-      
+
       const newItem: ItemCreate = {
         name: filteredItem.name,
         quantity: filteredItem.quantity,
@@ -133,7 +135,7 @@ export default function ListDetails() {
       await createUserItem({
         body: newItem,
         path: { userId },
-        baseUrl: "http://localhost:8000/",
+        baseUrl: "https://capable-vulture-pure.ngrok-free.app",
       });
     } catch (error) {
       console.error("Error adding item:", error);
@@ -141,11 +143,11 @@ export default function ListDetails() {
     } finally {
       handleDeleteItem(itemId);
     }
-  }
+  };
 
   const handleDeleteAllItems = async () => {
     if (!user || !user.PK) return;
-    
+
     Alert.alert(
       "Delete All Items",
       "Are you sure you want to delete all items from this list?",
@@ -162,7 +164,7 @@ export default function ListDetails() {
               for (const item of items) {
                 await deleteListItem({
                   path: { userId, listId, itemId: KeyToId(item.SK) },
-                  baseUrl: "http://localhost:8000",
+                  baseUrl: "https://capable-vulture-pure.ngrok-free.app",
                 });
               }
               // Clear the items state
@@ -173,8 +175,8 @@ export default function ListDetails() {
             } finally {
               setIsLoading(false);
             }
-          }
-        }
+          },
+        },
       ]
     );
   };
@@ -198,7 +200,9 @@ export default function ListDetails() {
           <Text className="text-black">✓</Text>
         </TouchableOpacity>
         <View className="flex-1 mr-4">
-          <Text className="text-lg font-psemibold text-primary">{item.name}</Text>
+          <Text className="text-lg font-psemibold text-primary">
+            {item.name}
+          </Text>
           <Text className="text-sm text-gray-500">
             Quantity: {item.quantity} {item.unit} | Price: ${item.price}
           </Text>
@@ -231,10 +235,15 @@ export default function ListDetails() {
                 keyExtractor={(item) => item.SK}
                 renderItem={renderItem}
                 ListEmptyComponent={
-                  <Text className="text-center text-primary mt-4">No items added yet. Add one below!</Text>
+                  <Text className="text-center text-primary mt-4">
+                    No items added yet. Add one below!
+                  </Text>
                 }
                 refreshControl={
-                  <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+                  <RefreshControl
+                    refreshing={refreshing}
+                    onRefresh={onRefresh}
+                  />
                 }
                 contentContainerStyle={{ paddingTop: 8 }}
               />
@@ -249,6 +258,13 @@ export default function ListDetails() {
               <CustomButton
                 title="Add Item"
                 handlePress={handleAddItem}
+                containerStyles="py-3 px-5 mr-2 bg-primary"
+                textStyles="text-white"
+                isLoading={isLoading}
+              />
+              <CustomButton
+                title="Add Items From Image"
+                handlePress={() => router.push("/(scan)/scanList")}
                 containerStyles="py-3 px-5 mr-2 bg-primary"
                 textStyles="text-white"
                 isLoading={isLoading}

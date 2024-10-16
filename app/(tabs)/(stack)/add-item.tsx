@@ -1,7 +1,7 @@
 import React, { useState, useCallback } from "react";
 import { View, Text, SafeAreaView, ScrollView, Alert } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect } from "@react-navigation/native";
 import CustomButton from "@/components/CustomButton";
 import FormField from "@/components/FormField";
 import { createListItem, createUserItem } from "@/utils/api/services.gen";
@@ -12,7 +12,10 @@ import { KeyToId } from "@/utils/client/format";
 export default function AddItem() {
   const router = useRouter();
   const { user } = useAuth();
-  const { listId, listName } = useLocalSearchParams<{ listId: string; listName: string }>();
+  const { listId, listName } = useLocalSearchParams<{
+    listId: string;
+    listName: string;
+  }>();
   const [itemName, setItemName] = useState("");
   const [quantity, setQuantity] = useState("");
   const [unit, setUnit] = useState("");
@@ -48,9 +51,9 @@ export default function AddItem() {
     try {
       const newItem: ItemCreate = {
         name: itemName,
-        quantity: parseFloat(quantity),
+        quantity: quantity,
         unit,
-        price: parseFloat(price),
+        price: price,
         expiresAt: Math.floor(new Date(expiryDate).getTime() / 1000), // Convert to Unix timestamp
       };
 
@@ -61,18 +64,18 @@ export default function AddItem() {
         await createUserItem({
           body: newItem,
           path: { userId },
-          baseUrl: "http://localhost:8000/",
+          baseUrl: "https://capable-vulture-pure.ngrok-free.app",
         });
 
         Alert.alert("Success", "Item added to pantry successfully");
         router.push(`/(tabs)/pantry`);
 
-      // add to shopping list
+        // add to shopping list
       } else {
         await createListItem({
           body: newItem,
           path: { userId, listId },
-          baseUrl: "http://localhost:8000/",
+          baseUrl: "https://capable-vulture-pure.ngrok-free.app",
         });
 
         Alert.alert("Success", "Item added successfully");
@@ -81,7 +84,6 @@ export default function AddItem() {
 
       // Reset form after successful submission
       resetForm();
-
     } catch (error) {
       console.error("Error adding item:", error);
       Alert.alert("Error", "Failed to add item. Please try again.");

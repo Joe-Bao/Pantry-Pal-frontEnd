@@ -14,16 +14,18 @@ export const ItemSchema = {
             maxLength: 100
         },
         quantity: {
-            type: 'number',
-            format: 'double'
+            type: 'string',
+            format: 'decimal',
+            pattern: '^-?\\d{0,8}(?:\\.\\d{0,2})?$'
         },
         unit: {
             type: 'string',
             maxLength: 100
         },
         price: {
-            type: 'number',
-            format: 'double'
+            type: 'string',
+            format: 'decimal',
+            pattern: '^-?\\d{0,8}(?:\\.\\d{0,2})?$'
         },
         expiresAt: {
             type: 'integer'
@@ -46,16 +48,18 @@ export const ItemCreateSchema = {
             maxLength: 100
         },
         quantity: {
-            type: 'number',
-            format: 'double'
+            type: 'string',
+            format: 'decimal',
+            pattern: '^-?\\d{0,8}(?:\\.\\d{0,2})?$'
         },
         unit: {
             type: 'string',
             maxLength: 100
         },
         price: {
-            type: 'number',
-            format: 'double'
+            type: 'string',
+            format: 'decimal',
+            pattern: '^-?\\d{0,8}(?:\\.\\d{0,2})?$'
         },
         expiresAt: {
             type: 'integer'
@@ -72,18 +76,56 @@ export const PatchedItemPatchSchema = {
             maxLength: 100
         },
         quantity: {
-            type: 'number',
-            format: 'double'
+            type: 'string',
+            format: 'decimal',
+            pattern: '^-?\\d{0,8}(?:\\.\\d{0,2})?$'
         },
         unit: {
             type: 'string',
             maxLength: 100
         },
         price: {
-            type: 'number',
-            format: 'double'
+            type: 'string',
+            format: 'decimal',
+            pattern: '^-?\\d{0,8}(?:\\.\\d{0,2})?$'
         },
         expiresAt: {
+            type: 'integer'
+        }
+    }
+} as const;
+
+export const PatchedRecipePatchSchema = {
+    type: 'object',
+    properties: {
+        name: {
+            type: 'string',
+            maxLength: 100
+        },
+        instructions: {
+            type: 'array',
+            items: {
+                type: 'string'
+            }
+        },
+        servings: {
+            type: 'integer'
+        },
+        diets: {
+            type: 'array',
+            items: {
+                type: 'string'
+            }
+        },
+        summary: {
+            type: 'string',
+            maxLength: 512
+        },
+        img: {
+            type: 'string',
+            format: 'uri'
+        },
+        readyInMinutes: {
             type: 'integer'
         }
     }
@@ -150,6 +192,23 @@ export const RecipeSchema = {
         servings: {
             type: 'integer'
         },
+        diets: {
+            type: 'array',
+            items: {
+                type: 'string'
+            }
+        },
+        summary: {
+            type: 'string',
+            maxLength: 512
+        },
+        img: {
+            type: 'string',
+            format: 'uri'
+        },
+        readyInMinutes: {
+            type: 'integer'
+        },
         createdAt: {
             type: 'integer'
         },
@@ -157,7 +216,7 @@ export const RecipeSchema = {
             type: 'integer'
         }
     },
-    required: ['PK', 'SK', 'createdAt', 'instructions', 'modifiedAt', 'name', 'servings']
+    required: ['PK', 'SK', 'createdAt', 'diets', 'img', 'instructions', 'modifiedAt', 'name', 'readyInMinutes', 'servings', 'summary']
 } as const;
 
 export const RecipeCreateSchema = {
@@ -175,9 +234,60 @@ export const RecipeCreateSchema = {
         },
         servings: {
             type: 'integer'
+        },
+        diets: {
+            type: 'array',
+            items: {
+                type: 'string'
+            }
+        },
+        summary: {
+            type: 'string',
+            maxLength: 512
+        },
+        img: {
+            type: 'string',
+            format: 'uri'
+        },
+        readyInMinutes: {
+            type: 'integer'
         }
     },
-    required: ['instructions', 'name', 'servings']
+    required: ['diets', 'img', 'instructions', 'name', 'readyInMinutes', 'servings', 'summary']
+} as const;
+
+export const RecipePreviewSchema = {
+    type: 'object',
+    properties: {
+        id: {
+            type: 'string'
+        },
+        name: {
+            type: 'string',
+            maxLength: 100
+        },
+        img: {
+            type: 'string',
+            format: 'uri'
+        }
+    },
+    required: ['id', 'img', 'name']
+} as const;
+
+export const RecipePreviewInfoSchema = {
+    type: 'object',
+    properties: {
+        recipe: {
+            '$ref': '#/components/schemas/RecipeCreate'
+        },
+        ingredients: {
+            type: 'array',
+            items: {
+                '$ref': '#/components/schemas/ItemCreate'
+            }
+        }
+    },
+    required: ['ingredients', 'recipe']
 } as const;
 
 export const ShoppingListSchema = {

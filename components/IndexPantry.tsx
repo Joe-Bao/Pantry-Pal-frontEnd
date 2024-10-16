@@ -1,10 +1,10 @@
-import React, { useState, useCallback } from 'react';
-import { View, Text, FlatList, ActivityIndicator } from 'react-native';
-import { useAuth } from '@/app/AuthContext';
-import { getAllUserItems } from '@/utils/api';
-import { Item } from '@/utils/api/types.gen';
-import { KeyToId } from '@/utils/client/format';
-import { useFocusEffect } from '@react-navigation/native';
+import React, { useState, useCallback } from "react";
+import { View, Text, FlatList, ActivityIndicator } from "react-native";
+import { useAuth } from "@/app/AuthContext";
+import { getAllUserItems } from "@/utils/api";
+import { Item } from "@/utils/api/types.gen";
+import { KeyToId } from "@/utils/client/format";
+import { useFocusEffect } from "@react-navigation/native";
 
 const IndexPantry = () => {
   const [items, setItems] = useState<Item[]>([]);
@@ -20,7 +20,7 @@ const IndexPantry = () => {
       const userId = KeyToId(user.PK);
       const response = await getAllUserItems({
         path: { userId },
-        baseUrl: "http://localhost:8000",
+        baseUrl: "https://capable-vulture-pure.ngrok-free.app",
       });
       if (Array.isArray(response.data)) {
         setItems(response.data);
@@ -67,8 +67,12 @@ const IndexPantry = () => {
         keyExtractor={(item) => item.SK}
         renderItem={({ item }) => (
           <View className="flex-row justify-between bg-white p-3 mx-4 mb-3 rounded-md shadow-sm">
-            <Text className="text-base font-pmedium text-primary">{item.name}</Text>
-            <Text className="text-base font-psemibold text-highlight-100">{item.quantity} {item.unit}</Text>
+            <Text className="text-base font-pmedium text-primary">
+              {item.name}
+            </Text>
+            <Text className="text-base font-psemibold text-highlight-100">
+              {item.quantity} {item.unit}
+            </Text>
           </View>
         )}
         contentContainerStyle={{ paddingBottom: 16 }}

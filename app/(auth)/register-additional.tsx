@@ -1,11 +1,5 @@
 import React, { useState, useEffect } from "react";
-import {
-  View,
-  Text,
-  SafeAreaView,
-  ScrollView,
-  Image,
-} from "react-native";
+import { View, Text, SafeAreaView, ScrollView, Image } from "react-native";
 import { useAuth } from "../AuthContext";
 import { useRouter } from "expo-router";
 import { images } from "@/constants";
@@ -15,15 +9,13 @@ import { patchUser } from "@/utils/api/services.gen";
 import { PatchedUserInfoPatch } from "@/utils/api/types.gen";
 import { KeyToId } from "@/utils/client/format";
 
-
 export default function RegisterAdditional() {
   const [allergies, setAllergies] = useState("");
   const [diets, setDiets] = useState("");
   const [intolerances, setIntolerances] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
-  
-  
+
   const { user, completeRegistration } = useAuth();
   const router = useRouter();
 
@@ -36,30 +28,41 @@ export default function RegisterAdditional() {
 
   const handleSubmit = async () => {
     if (!user) {
-        setError("User information is not available. Please try logging in again.");
-        return;
+      setError(
+        "User information is not available. Please try logging in again."
+      );
+      return;
     }
     setIsSubmitting(true);
     setError("");
 
     try {
-        // Add items like this to avoid sending empty arrays
-        const additionalData: PatchedUserInfoPatch = {};
-        if (allergies.trim()) {
-          additionalData.allergies = allergies.split(',').map(item => item.trim()).filter(Boolean);
-        }
-        if (diets.trim()) {
-          additionalData.diets = diets.split(',').map(item => item.trim()).filter(Boolean);
-        }
-        if (intolerances.trim()) {
-          additionalData.intolerances = intolerances.split(',').map(item => item.trim()).filter(Boolean);
-        }
+      // Add items like this to avoid sending empty arrays
+      const additionalData: PatchedUserInfoPatch = {};
+      if (allergies.trim()) {
+        additionalData.allergies = allergies
+          .split(",")
+          .map((item) => item.trim())
+          .filter(Boolean);
+      }
+      if (diets.trim()) {
+        additionalData.diets = diets
+          .split(",")
+          .map((item) => item.trim())
+          .filter(Boolean);
+      }
+      if (intolerances.trim()) {
+        additionalData.intolerances = intolerances
+          .split(",")
+          .map((item) => item.trim())
+          .filter(Boolean);
+      }
 
       const userId = KeyToId(user.PK);
       await patchUser({
         path: { userId: userId },
         body: additionalData,
-        baseUrl: "http://localhost:8000",
+        baseUrl: "https://capable-vulture-pure.ngrok-free.app",
       });
     } catch (err) {
       setError("Failed to update information. Please try again.");

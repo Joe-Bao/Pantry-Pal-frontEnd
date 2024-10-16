@@ -1,9 +1,20 @@
 import React, { createContext, useState, useContext, useEffect } from "react";
 import * as SecureStore from "expo-secure-store";
 import { useRouter, useSegments } from "expo-router";
-import { loginUser, getUser, getAllUserLists, registerUser, patchUser } from "@/utils/api";
+import {
+  loginUser,
+  getUser,
+  getAllUserLists,
+  registerUser,
+  patchUser,
+} from "@/utils/api";
 import { KeyToId } from "@/utils/client/format";
-import { User, ShoppingList, UserRegister, PatchedUserInfoPatch } from "@/utils/api/types.gen";
+import {
+  User,
+  ShoppingList,
+  UserRegister,
+  PatchedUserInfoPatch,
+} from "@/utils/api/types.gen";
 
 type AuthContextType = {
   isLoggedIn: boolean;
@@ -50,7 +61,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       try {
         const response = await getUser({
           path: { userId: token },
-          baseUrl: "http://localhost:8000/",
+          baseUrl: "https://capable-vulture-pure.ngrok-free.app",
         });
         const user = await response.data;
         if (user) {
@@ -77,7 +88,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       // Here, make an API call to validate credentials
       const response = await loginUser({
         body: { username, password },
-        baseUrl: "http://localhost:8000/",
+        baseUrl: "https://capable-vulture-pure.ngrok-free.app",
       });
       const user = response.data;
 
@@ -110,7 +121,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     try {
       const response = await registerUser({
         body: registerData,
-        baseUrl: "http://localhost:8000/",
+        baseUrl: "https://capable-vulture-pure.ngrok-free.app",
       });
 
       if (response.data) {
@@ -142,11 +153,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       const response = await patchUser({
         path: { userId },
         body: updatedUserData,
-        baseUrl: "http://localhost:8000/",
+        baseUrl: "https://capable-vulture-pure.ngrok-free.app",
       });
 
       if (response.data) {
-        setUser(prevUser => {
+        setUser((prevUser) => {
           if (prevUser) {
             return { ...prevUser, ...response.data };
           }
@@ -167,17 +178,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       // The token is the userId (PK) that we stored during login
       const token = await SecureStore.getItemAsync("userToken");
       if (!token) throw new Error("No user token found");
-  
+
       const userId = token;
       const response = await getAllUserLists({
         path: { userId },
-        baseUrl: "http://localhost:8000/",
+        baseUrl: "https://capable-vulture-pure.ngrok-free.app",
       });
-  
+
       if (!response.data) {
         throw new Error("No data received from the server");
       }
-  
+
       return response.data;
     } catch (error) {
       console.error("Failed to fetch user lists:", error);
@@ -186,17 +197,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   };
 
   return (
-    <AuthContext.Provider value={{ 
-      isLoggedIn, 
-      user, 
-      isRegistering, 
-      login, 
-      logout, 
-      fetchUserLists, 
-      register,
-      completeRegistration,
-      updateUser
-    }}>
+    <AuthContext.Provider
+      value={{
+        isLoggedIn,
+        user,
+        isRegistering,
+        login,
+        logout,
+        fetchUserLists,
+        register,
+        completeRegistration,
+        updateUser,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
