@@ -13,7 +13,7 @@ import { useAuth } from "@/app/AuthContext";
 import { KeyToId } from "@/utils/client/format";
 import { getAllUserItems, deleteUserItem } from "@/utils/api";
 import { Item } from "@/utils/api/types.gen";
-import { API_BASE_URL } from "../../constants";
+import { API_BASE_URL } from "@/constants";
 
 export default function PantryPage() {
   const router = useRouter();
