@@ -2,7 +2,7 @@ import React from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router"; // Import the router for navigation
-import QRCodeScannerComponent from "@/components/QRCodeScannerComponent"; // Import the QR Code Scanner component
+import ImportWrittenListComponent from "@/components/ImportWrittenListComponent"; // Import the QR Code Scanner component
 
 export default function ScanPage() {
   const router = useRouter(); // Get the navigation router
@@ -11,7 +11,7 @@ export default function ScanPage() {
     <SafeAreaView className="flex-1 bg-white">
       {/* QR Code Scanner Component */}
       <View className="flex-1">
-        <QRCodeScannerComponent />
+        <ImportWrittenListComponent />
       </View>
 
       {/* Back button */}
