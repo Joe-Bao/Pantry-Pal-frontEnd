@@ -7,8 +7,9 @@ import FormField from "@/components/FormField";
 import CustomButton from "@/components/CustomButton";
 import { patchUser } from "@/utils/api/services.gen";
 import { PatchedUserInfoPatch } from "@/utils/api/types.gen";
-import { KeyToId } from "@/utils/client/format";
+import { ALLOWED_DIETS, CapitalizeWords, KeyToId } from "@/utils/client/format";
 import { API_BASE_URL } from "@/constants";
+import LabeledSwitch from "@/components/LabeledSwitch";
 
 export default function RegisterAdditional() {
   const [allergies, setAllergies] = useState("");
@@ -73,14 +74,14 @@ export default function RegisterAdditional() {
       completeRegistration();
     }
   };
-
+  
   return (
     <SafeAreaView className="bg-highlight-25 h-full flex justify-center items-center">
       <ScrollView
         contentContainerStyle={{ flexGrow: 1, justifyContent: "center" }}
         showsVerticalScrollIndicator={false}
       >
-        <View className="w-full justify-center h-full px-4 my-6">
+        <View className="w-[350px] justify-center h-full px-4 my-6">
           <Image
             source={images.tlogo}
             resizeMode="contain"
@@ -94,22 +95,34 @@ export default function RegisterAdditional() {
             value={allergies}
             handleChangeText={setAllergies}
             placeholder="e.g., peanuts, shellfish"
-            otherStyles="mt-2"
-          />
-          <FormField
-            title="Diets (comma-separated)"
-            value={diets}
-            handleChangeText={setDiets}
-            placeholder="e.g., vegetarian, keto"
-            otherStyles="mt-1"
+            otherStyles="mt-4"
           />
           <FormField
             title="Intolerances (comma-separated)"
             value={intolerances}
             handleChangeText={setIntolerances}
             placeholder="e.g., lactose, gluten"
-            otherStyles="mt-1"
+            otherStyles="mt-4"
           />
+          <View className={`relative space-y-2 mt-4`}>
+            <Text className="text-lg text-secondary font-semibold">Diets</Text>
+            {ALLOWED_DIETS.map((diet) => (
+              <View className="mt-2" key={diet}>
+                <LabeledSwitch
+                  key={diet}
+                  label={CapitalizeWords(diet)}
+                  value={diets.includes(diet)}
+                  onValueChange={(newValue) => {
+                    if (newValue) {
+                      setDiets((prev) => [...prev, diet].join(","));
+                    } else {
+                      setDiets((prev) => prev.split(",").filter((item) => item !== diet).join(","));
+                    }
+                  }}
+                />
+              </View>
+            ))}
+          </View>
           <CustomButton
             title="Complete Registration"
             handlePress={handleSubmit}

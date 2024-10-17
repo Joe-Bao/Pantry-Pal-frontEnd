@@ -32,6 +32,9 @@ const RecipeDetailPage: React.FC = () => {
           },
           baseUrl: API_BASE_URL,
         });
+        if (Array.isArray(response.error)) {
+          response.error.forEach((err) => console.error(err));
+        }
         if (response.data) {
           setRecipeInfo(response.data);
         } else {
