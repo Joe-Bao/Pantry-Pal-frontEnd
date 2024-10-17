@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, Text, Image, ScrollView, useWindowDimensions, Pressable } from 'react-native';
+import { View, Text, Image, ScrollView, useWindowDimensions, Pressable, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 import { RecipePreview } from '../../utils/api/types.gen';
 import { useAuth } from '../AuthContext';
@@ -31,17 +31,18 @@ const RecipesPage: React.FC = () => {
   const [recipes, setRecipes] = useState<RecipePreview[]>([]);
   const [error, setError] = useState<string | null>(null);
   const { user } = useAuth();
+  const [loading, setLoading] = useState(true);
 
   const fetchRecipes = useCallback(async () => {
     if (!user || !user.PK) return;
-
+    setLoading(true);
+    setError(null);
     try {
       const userId = KeyToId(user.PK);
       const response = await previewUserItemRecipes({
         path: { userId },
         baseUrl: API_BASE_URL,
       });
-
       if (response.data) {
         setRecipes(response.data);
       } else {
@@ -50,6 +51,8 @@ const RecipesPage: React.FC = () => {
     } catch (error) {
       console.error('Error fetching recipes:', error);
       setError("Failed to load recipes. Please try again.");
+    } finally {
+      setLoading(false);
     }
   }, [user]);
 
@@ -57,6 +60,15 @@ const RecipesPage: React.FC = () => {
     fetchRecipes();
   }, [fetchRecipes]);
 
+  if (loading) {
+    return (
+      <View className="flex-1 justify-center items-center">
+        <ActivityIndicator size="large" color="#0000ff" />
+        <Text className="mt-4 text-primary">Loading recipes...</Text>
+      </View>
+    );
+  }
+  
   if (error) {
     return <Text className="text-red-500 text-center p-4">{error}</Text>;
   }
@@ -68,8 +80,19 @@ const RecipesPage: React.FC = () => {
           <Text className="text-lg font-pmedium text-primary w-3/4">
             These recipes are tailored based on what's in your pantry. Discover new dishes with ingredients you already have!
           </Text>
-          <Pressable onPress={fetchRecipes} className="bg-primary rounded-full p-2">
-            <Ionicons name="refresh" size={24} color="white" />
+          <Pressable 
+            onPress={() => {
+              setLoading(true);
+              fetchRecipes();
+            }} 
+            className="bg-primary rounded-full p-2"
+            disabled={loading}
+          >
+            {loading ? (
+              <ActivityIndicator size="small" color="white" />
+            ) : (
+              <Ionicons name="refresh" size={24} color="white" />
+            )}
           </Pressable>
         </View>
         <ScrollView 

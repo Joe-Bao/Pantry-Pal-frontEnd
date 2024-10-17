@@ -110,6 +110,7 @@ export default function Lists() {
     }
   };
 
+
   const renderItem = ({ item }: { item: ShoppingList }) => (
     <View key={item.SK} className="mb-4 p-4 bg-white rounded-lg shadow-sm">
       <TouchableOpacity
