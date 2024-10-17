@@ -48,7 +48,7 @@ const UserRecipesPage: React.FC = () => {
               path: { userId },
               baseUrl: API_BASE_URL,
             });
-            if (Array.isArray(response.data)) {
+            if (response.data) {
               setRecipes(response.data);
             } else {
               throw new Error("Invalid response format for recipes");

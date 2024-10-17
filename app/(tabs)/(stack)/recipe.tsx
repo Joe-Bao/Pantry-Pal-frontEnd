@@ -124,7 +124,7 @@ export default function RecipeDetails() {
         <Text className="text-2xl font-pbold text-primary mb-2">{recipe.name}</Text>
         <Text className="text-base text-secondary mb-2">Serves: {recipe.servings}</Text>
         <Text className="text-base text-secondary mb-4">Ready in: {recipe.readyInMinutes} minutes</Text>
-        
+
         <Text className="text-lg font-psemibold text-primary mb-2">Instructions:</Text>
         {recipe.instructions.map((step, index) => (
           <Text key={index} className="text-base text-secondary mb-2">
@@ -139,30 +139,20 @@ export default function RecipeDetails() {
         <Text className="text-base text-secondary mb-4">{recipe.summary}</Text>
       </View>
 
-      <View className="flex-row justify-between mb-4">
+      <View className="flex-row justify-center space-x-2 px-12 mb-10">
         <CustomButton
-          title="Edit Recipe"
-          handlePress={() => {
-            // Implement edit functionality
-            console.log("Edit recipe");
-          }}
-          containerStyles="py-3 px-5 bg-primary"
-          textStyles="text-white"
+          title="Remove Recipe"
+          handlePress={handleDeleteRecipe}
+          containerStyles="py-3 px-5 mr-6 flex-1 bg-red-500"
+          textStyles="text-white text-center"
         />
         <CustomButton
-          title="Delete Recipe"
-          handlePress={handleDeleteRecipe}
-          containerStyles="py-3 px-5 bg-red-500"
-          textStyles="text-white"
+          title="Back to Recipes"
+          handlePress={() => router.push("/(tabs)/recipes")}
+          containerStyles="py-3 px-5 ml-6 flex-1 bg-primary"
+          textStyles="text-white text-center"
         />
       </View>
-
-      <CustomButton
-        title="Back to Recipes"
-        handlePress={() => router.push("/(tabs)/recipes")}
-        containerStyles="py-3 px-5 bg-secondary mb-4"
-        textStyles="text-white"
-      />
     </ScrollView>
   );
 }

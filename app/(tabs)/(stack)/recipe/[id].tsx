@@ -144,11 +144,11 @@ const RecipeDetailPage: React.FC = () => {
         <Text className="text-base text-secondary mb-4">{recipeInfo.recipe.summary}</Text>
       </View>
 
-      <View className="flex-row justify-center space-x-2 px-12 mb-4">
+      <View className="flex-row justify-center space-x-2 px-12 mb-10">
       <CustomButton
         title={isFavorite ? "Added to Favorites" : "Add to Favorites"}
         handlePress={addToFavorites}
-        containerStyles={`py-3 px-5 mr-6 flex-1 ${isFavorite ? 'bg-secondary' : 'bg-grey-300'}`}
+        containerStyles={`py-3 px-5 mr-6 flex-1 'bg-secondary'}`}
         textStyles="text-white text-center"
       />
       <CustomButton

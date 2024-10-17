@@ -73,6 +73,7 @@ const RecipesPage: React.FC = () => {
     return <Text className="text-red-500 text-center p-4">{error}</Text>;
   }
 
+
   return (
     <View className="flex-1 p-6">
       <View className="flex-1 bg-secondary/20 items-center rounded-3xl p-4">
