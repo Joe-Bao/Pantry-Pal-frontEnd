@@ -8,49 +8,26 @@ export default function ScanPage() {
   const router = useRouter(); // Get the navigation router
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView className="flex-1 bg-secondary-50/20">
       {/* Page title */}
+      <View className="h-[75px] justify-center items-center">
+        <Text className="text-2xl text-primary font-psemibold mt-5">
+          SCAN YOUR LIST
+        </Text>
+      </View>
 
       {/* QR Code Scanner Component */}
-      <View style={styles.scanner}>
+      <View className="flex-1">
         <ImportWrittenListComponent />
       </View>
 
       {/* Back button */}
-      <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-        <Text style={styles.backButtonText}>Go Back</Text>
+      <TouchableOpacity
+        className="bg-primary py-4 px-8 rounded-lg items-center mx-8 my-6"
+        onPress={() => router.back()}
+      >
+        <Text className="text-white text-lg font-psemibold">Go Back</Text>
       </TouchableOpacity>
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#FFF",
-  },
-  header: {
-    padding: 16,
-    backgroundColor: "#007bff",
-    alignItems: "center",
-  },
-  title: {
-    fontSize: 20,
-    color: "#FFF",
-    fontWeight: "bold",
-  },
-  scanner: {
-    flex: 1,
-  },
-  backButton: {
-    padding: 16,
-    backgroundColor: "#007bff",
-    alignItems: "center",
-    margin: 20,
-    borderRadius: 8,
-  },
-  backButtonText: {
-    fontSize: 16,
-    color: "#FFF",
-  },
-});
