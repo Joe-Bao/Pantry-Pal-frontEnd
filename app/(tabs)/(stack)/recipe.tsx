@@ -18,6 +18,7 @@ import {
 } from "@/utils/api";
 import { Recipe } from "@/utils/api/types.gen";
 import { API_BASE_URL } from "@/constants";
+import { parseSync } from "@babel/core";
 
 export default function RecipeDetails() {
   const params = useLocalSearchParams();
@@ -89,6 +90,12 @@ export default function RecipeDetails() {
     );
   };
 
+  const handleAddToShoppingList = async () => {
+    if (!user || !user.PK) return;
+    setIsLoading(true);
+    setIsLoading(false);
+  }
+
   if (isLoading) {
     return (
       <View className="flex-1 justify-center items-center">
@@ -140,10 +147,16 @@ export default function RecipeDetails() {
       </View>
 
       <View className="flex-row justify-center space-x-2 px-12 mb-10">
+      <CustomButton
+          title="Add Ingredients to New Shopping List"
+          handlePress={handleAddToShoppingList}
+          containerStyles="py-3 px-5 mr-6 flex-1 bg-secondary"
+          textStyles="text-white text-center"
+        />
         <CustomButton
-          title="Remove Recipe"
+          title="Remove Recipe from Favourites"
           handlePress={handleDeleteRecipe}
-          containerStyles="py-3 px-5 mr-6 flex-1 bg-red-500"
+          containerStyles="py-3 px-5 flex-1 bg-red-500"
           textStyles="text-white text-center"
         />
         <CustomButton
