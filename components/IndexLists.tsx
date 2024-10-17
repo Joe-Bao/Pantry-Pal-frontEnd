@@ -6,6 +6,7 @@ import { getAllUserLists } from "@/utils/api";
 import { ShoppingList } from "@/utils/api/types.gen";
 import { KeyToId } from "@/utils/client/format";
 import { useFocusEffect } from "@react-navigation/native";
+import { API_BASE_URL } from "@/constants";
 
 type IconName = "cart-outline" | "home-outline" | "restaurant-outline";
 
@@ -23,7 +24,7 @@ const IndexLists = () => {
       const userId = KeyToId(user.PK);
       const response = await getAllUserLists({
         path: { userId },
-        baseUrl: "https://capable-vulture-pure.ngrok-free.app",
+        baseUrl: API_BASE_URL,
       });
       if (Array.isArray(response.data)) {
         setLists(response.data);

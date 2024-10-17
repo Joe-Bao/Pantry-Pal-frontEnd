@@ -17,6 +17,7 @@ import { useAuth } from "@/app/AuthContext";
 import { ShoppingList } from "@/utils/api/types.gen";
 import { KeyToId } from "@/utils/client/format";
 import { createUserList, deleteUserList } from "@/utils/api";
+import { API_BASE_URL } from "@/constants";
 
 export default function Lists() {
   const [lists, setLists] = useState<ShoppingList[]>([]);
@@ -69,7 +70,7 @@ export default function Lists() {
       const response = await createUserList({
         body: requestBody,
         path: { userId: userId },
-        baseUrl: "https://capable-vulture-pure.ngrok-free.app",
+        baseUrl: API_BASE_URL,
       });
       if (response.data) {
         setLists((prevLists) => [...prevLists, response.data]);
@@ -96,7 +97,7 @@ export default function Lists() {
       const userId = KeyToId(user.PK);
       await deleteUserList({
         path: { userId: userId, listId: listId },
-        baseUrl: "https://capable-vulture-pure.ngrok-free.app",
+        baseUrl: API_BASE_URL,
       });
       setLists((prevLists) =>
         prevLists.filter((list) => KeyToId(list.SK) !== listId)

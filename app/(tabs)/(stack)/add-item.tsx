@@ -8,6 +8,7 @@ import { createListItem, createUserItem } from "@/utils/api/services.gen";
 import { ItemCreate } from "@/utils/api/types.gen";
 import { useAuth } from "@/app/AuthContext";
 import { KeyToId } from "@/utils/client/format";
+import { API_BASE_URL } from "@/constants";
 
 export default function AddItem() {
   const router = useRouter();
@@ -64,7 +65,7 @@ export default function AddItem() {
         await createUserItem({
           body: newItem,
           path: { userId },
-          baseUrl: "https://capable-vulture-pure.ngrok-free.app",
+          baseUrl: API_BASE_URL,
         });
 
         Alert.alert("Success", "Item added to pantry successfully");
@@ -75,7 +76,7 @@ export default function AddItem() {
         await createListItem({
           body: newItem,
           path: { userId, listId },
-          baseUrl: "https://capable-vulture-pure.ngrok-free.app",
+          baseUrl: API_BASE_URL,
         });
 
         Alert.alert("Success", "Item added successfully");

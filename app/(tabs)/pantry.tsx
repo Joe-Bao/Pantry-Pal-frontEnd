@@ -13,6 +13,7 @@ import { useAuth } from "@/app/AuthContext";
 import { KeyToId } from "@/utils/client/format";
 import { getAllUserItems, deleteUserItem } from "@/utils/api";
 import { Item } from "@/utils/api/types.gen";
+import { API_BASE_URL } from "../../constants";
 
 export default function PantryPage() {
   const router = useRouter();
@@ -39,7 +40,7 @@ export default function PantryPage() {
       const userId = KeyToId(user.PK);
       const response = await getAllUserItems({
         path: { userId },
-        baseUrl: "https://capable-vulture-pure.ngrok-free.app",
+        baseUrl: API_BASE_URL,
       });
       if (Array.isArray(response.data)) {
         setItems(response.data);
@@ -74,7 +75,7 @@ export default function PantryPage() {
       const userId = KeyToId(user.PK);
       await deleteUserItem({
         path: { userId, itemId },
-        baseUrl: "https://capable-vulture-pure.ngrok-free.app",
+        baseUrl: API_BASE_URL,
       });
       setItems((prevItems) =>
         prevItems.filter((item) => KeyToId(item.SK) !== itemId)

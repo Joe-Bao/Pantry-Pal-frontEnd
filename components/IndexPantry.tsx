@@ -5,6 +5,7 @@ import { getAllUserItems } from "@/utils/api";
 import { Item } from "@/utils/api/types.gen";
 import { KeyToId } from "@/utils/client/format";
 import { useFocusEffect } from "@react-navigation/native";
+import { API_BASE_URL } from "@/constants";
 
 const IndexPantry = () => {
   const [items, setItems] = useState<Item[]>([]);
@@ -20,7 +21,7 @@ const IndexPantry = () => {
       const userId = KeyToId(user.PK);
       const response = await getAllUserItems({
         path: { userId },
-        baseUrl: "https://capable-vulture-pure.ngrok-free.app",
+        baseUrl: API_BASE_URL,
       });
       if (Array.isArray(response.data)) {
         setItems(response.data);

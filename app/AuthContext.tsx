@@ -15,6 +15,7 @@ import {
   UserRegister,
   PatchedUserInfoPatch,
 } from "@/utils/api/types.gen";
+import { API_BASE_URL } from "@/constants";
 
 type AuthContextType = {
   isLoggedIn: boolean;
@@ -61,7 +62,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       try {
         const response = await getUser({
           path: { userId: token },
-          baseUrl: "https://capable-vulture-pure.ngrok-free.app",
+          baseUrl: API_BASE_URL,
         });
         const user = await response.data;
         if (user) {
@@ -88,7 +89,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       // Here, make an API call to validate credentials
       const response = await loginUser({
         body: { username, password },
-        baseUrl: "https://capable-vulture-pure.ngrok-free.app",
+        baseUrl: API_BASE_URL,
       });
       const user = response.data;
 
@@ -121,7 +122,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     try {
       const response = await registerUser({
         body: registerData,
-        baseUrl: "https://capable-vulture-pure.ngrok-free.app",
+        baseUrl: API_BASE_URL,
       });
 
       if (response.data) {
@@ -153,7 +154,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       const response = await patchUser({
         path: { userId },
         body: updatedUserData,
-        baseUrl: "https://capable-vulture-pure.ngrok-free.app",
+        baseUrl: API_BASE_URL,
       });
 
       if (response.data) {
@@ -182,7 +183,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       const userId = token;
       const response = await getAllUserLists({
         path: { userId },
-        baseUrl: "https://capable-vulture-pure.ngrok-free.app",
+        baseUrl: API_BASE_URL,
       });
 
       if (!response.data) {

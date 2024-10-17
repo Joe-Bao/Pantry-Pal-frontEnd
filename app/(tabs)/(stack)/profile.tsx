@@ -5,6 +5,7 @@ import { patchUser } from "@/utils/api";
 import { PatchedUserInfoPatch } from "@/utils/api/types.gen";
 import CustomButton from "@/components/CustomButton";
 import { KeyToId } from "@/utils/client/format";
+import { API_BASE_URL } from "@/constants";
 
 export default function ProfilePage() {
   const { user, logout, updateUser } = useAuth();
@@ -36,7 +37,7 @@ export default function ProfilePage() {
         const response = await patchUser({
           path: { userId: userId },
           body: editedUser,
-          baseUrl: "https://capable-vulture-pure.ngrok-free.app",
+          baseUrl: API_BASE_URL,
         });
         if (response.data) {
           updateUser(response.data);

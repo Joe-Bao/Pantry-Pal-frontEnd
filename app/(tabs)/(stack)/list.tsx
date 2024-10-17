@@ -18,6 +18,7 @@ import {
   createUserItem,
 } from "@/utils/api";
 import { Item, ItemCreate, ShoppingList } from "@/utils/api/types.gen";
+import { API_BASE_URL } from "@/constants";
 
 export default function ListDetails() {
   const params = useLocalSearchParams();
@@ -45,7 +46,7 @@ export default function ListDetails() {
       const userId = KeyToId(user.PK);
       const response = await getUserList({
         path: { userId, listId },
-        baseUrl: "https://capable-vulture-pure.ngrok-free.app",
+        baseUrl: API_BASE_URL,
       });
       if (response.data) {
         setListDetails(response.data);
@@ -65,7 +66,7 @@ export default function ListDetails() {
       const userId = KeyToId(user.PK);
       const response = await getAllListItems({
         path: { userId, listId },
-        baseUrl: "https://capable-vulture-pure.ngrok-free.app",
+        baseUrl: API_BASE_URL,
       });
       if (Array.isArray(response.data)) {
         setItems(response.data);
@@ -100,7 +101,7 @@ export default function ListDetails() {
       const userId = KeyToId(user.PK);
       await deleteListItem({
         path: { userId, listId, itemId },
-        baseUrl: "https://capable-vulture-pure.ngrok-free.app",
+        baseUrl: API_BASE_URL,
       });
       setItems((prevItems) =>
         prevItems.filter((item) => KeyToId(item.SK) !== itemId)
@@ -135,7 +136,7 @@ export default function ListDetails() {
       await createUserItem({
         body: newItem,
         path: { userId },
-        baseUrl: "https://capable-vulture-pure.ngrok-free.app",
+        baseUrl: API_BASE_URL,
       });
     } catch (error) {
       console.error("Error adding item:", error);
@@ -164,7 +165,7 @@ export default function ListDetails() {
               for (const item of items) {
                 await deleteListItem({
                   path: { userId, listId, itemId: KeyToId(item.SK) },
-                  baseUrl: "https://capable-vulture-pure.ngrok-free.app",
+                  baseUrl: API_BASE_URL,
                 });
               }
               // Clear the items state

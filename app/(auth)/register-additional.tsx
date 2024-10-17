@@ -8,6 +8,7 @@ import CustomButton from "@/components/CustomButton";
 import { patchUser } from "@/utils/api/services.gen";
 import { PatchedUserInfoPatch } from "@/utils/api/types.gen";
 import { KeyToId } from "@/utils/client/format";
+import { API_BASE_URL } from "@/constants";
 
 export default function RegisterAdditional() {
   const [allergies, setAllergies] = useState("");
@@ -62,7 +63,7 @@ export default function RegisterAdditional() {
       await patchUser({
         path: { userId: userId },
         body: additionalData,
-        baseUrl: "https://capable-vulture-pure.ngrok-free.app",
+        baseUrl: API_BASE_URL,
       });
     } catch (err) {
       setError("Failed to update information. Please try again.");
