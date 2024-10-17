@@ -1,88 +1,122 @@
-import React from 'react';
-import { View, Text, Image, ScrollView, useWindowDimensions } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, Image, ScrollView, Button } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
+import { getRecipeInfoWebApi, createUserRecipe } from '../../../../utils/api/services.gen';
+import { useAuth } from '../../../../app/AuthContext';
+import { RecipePreviewInfo } from '../../../../utils/api/types.gen';
+import { API_BASE_URL } from '@/constants';
+import { KeyToId } from '@/utils/client/format';
 
-// Define the Recipe type
-interface Recipe {
-  id: number;
-  name: string;
-  serves: number;
-  time: string;
-  image: string;
-  ingredients: string[];
-  instructions: string[];
-}
+const RecipeDetailPage: React.FC = () => {
+  const { id } = useLocalSearchParams();
+  const { user } = useAuth();
+  const [recipeInfo, setRecipeInfo] = useState<RecipePreviewInfo | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [isFavorite, setIsFavorite] = useState(false);
 
-// Define the type for recipeData
-type RecipeData = {
-  [key: number]: Recipe;
-};
+  useEffect(() => {
+    const fetchRecipeInfo = async () => {
+      if (!user || !user.PK || !id) {
+        setError("Missing user information or recipe ID");
+        setLoading(false);
+        return;
+      }
 
-// Updated recipeData with proper typing
-const recipeData: RecipeData = {
-  1: {
-    id: 1,
-    name: "Vegetarian Pasta Primavera",
-    serves: 4,
-    time: "30 mins",
-    image: "https://placekitten.com/300/200",
-    ingredients: [
-      "8 oz pasta",
-      "1 cup mixed vegetables (bell peppers, zucchini, carrots)",
-      "2 cloves garlic, minced",
-      "1/4 cup olive oil",
-      "1/4 cup grated Parmesan cheese",
-      "Salt and pepper to taste",
-    ],
-    instructions: [
-      "1. Cook pasta according to package instructions. Drain and set aside.",
-      "2. In a large skillet, heat olive oil over medium heat. Add minced garlic and sauté for 1 minute.",
-      "3. Add mixed vegetables to the skillet and cook for 5-7 minutes until tender-crisp.",
-      "4. Add cooked pasta to the skillet and toss with vegetables.",
-      "5. Sprinkle with Parmesan cheese, salt, and pepper. Toss to combine.",
-      "6. Serve hot and enjoy your Vegetarian Pasta Primavera!",
-    ],
-  },
-  // Add more recipes here as needed
-};
+      try {
+        const userId = KeyToId(user.PK);
+        const response = await getRecipeInfoWebApi({
+          path: {
+            userId,
+            recipeWebId: id as string
+          },
+          baseUrl: API_BASE_URL,
+        });
+        if (response.data) {
+          setRecipeInfo(response.data);
+        } else {
+          throw new Error("No recipe information received");
+        }
+      } catch (error) {
+        setError("Failed to load recipe information. Please try again.");
+      } finally {
+        setLoading(false);
+      }
+    };
 
-const RecipePage: React.FC = () => {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const recipeId = id ? parseInt(id, 10) : null;
-  const recipe = recipeId !== null ? recipeData[recipeId] : undefined;
+    fetchRecipeInfo();
+  }, [id, user]);
 
-  const { width } = useWindowDimensions();
-  const isLargeScreen = width >= 768;
-  const padding = isLargeScreen ? 'p-8' : 'p-4';
+  const addToFavorites = async () => {
+    if (!user || !user.PK || !recipeInfo) {
+      setError("Missing user information or recipe data");
+      return;
+    }
+  
+    try {
+      const userId = KeyToId(user.PK);
+      const recipeCreate = {
+        name: recipeInfo.recipe.name,
+        instructions: recipeInfo.recipe.instructions,
+        servings: recipeInfo.recipe.servings,
+        diets: recipeInfo.recipe.diets,
+        summary: recipeInfo.recipe.summary,
+        img: recipeInfo.recipe.img,
+        readyInMinutes: recipeInfo.recipe.readyInMinutes
+      };
+  
+      const response = await createUserRecipe({
+        path: { userId },
+        body: recipeCreate,
+        baseUrl: API_BASE_URL,
+      });
+  
+      if (response.data) {
+        setIsFavorite(true);
+      } else {
+        throw new Error("Failed to add recipe to favorites");
+      }
+    } catch (error) {
+      setError("Failed to add recipe to favorites. Please try again.");
+    }
+  };
 
-  if (!recipe) {
-    return (
-      <View className="flex-1 justify-center items-center">
-        <Text>Recipe not found</Text>
-      </View>
-    );
+  if (loading) {
+    return <Text>Loading...</Text>;
+  }
+
+  if (!recipeInfo) {
+    return <Text>No recipe information available.</Text>;
   }
 
   return (
-    <ScrollView className={`flex-1 bg-white ${padding}`}>
-      <Image source={{ uri: recipe.image }} className="w-full h-64 rounded-lg mb-4" />
-      <Text className="text-3xl font-pbold text-primary mb-2">{recipe.name}</Text>
-      <View className="flex-row justify-between mb-4">
-        <Text className="text-base font-pmedium text-secondary">Serves: {recipe.serves}</Text>
-        <Text className="text-base font-pmedium text-secondary">Time: {recipe.time}</Text>
+    <ScrollView>
+      <Image source={{ uri: recipeInfo.recipe.img }} style={{ width: '100%', height: 200 }} />
+      <View style={{ padding: 16 }}>
+        <Text style={{ fontSize: 24, fontWeight: 'bold' }}>{recipeInfo.recipe.name}</Text>
+        <Text style={{ marginTop: 8 }}>Servings: {recipeInfo.recipe.servings}</Text>
+        <Text>Ready in: {recipeInfo.recipe.readyInMinutes} minutes</Text>
+        <Text style={{ marginTop: 16, fontWeight: 'bold' }}>Summary:</Text>
+        <Text>{recipeInfo.recipe.summary}</Text>
+        <Text style={{ marginTop: 16, fontWeight: 'bold' }}>Ingredients:</Text>
+        {recipeInfo.ingredients.map((ingredient, index) => (
+          <Text key={index}>{ingredient.name}</Text>
+        ))}
+        <Text style={{ marginTop: 16, fontWeight: 'bold' }}>Instructions:</Text>
+        {recipeInfo.recipe.instructions.map((step, index) => (
+          <Text key={index}>{index + 1}. {step}</Text>
+        ))}
+        <View style={{ marginTop: 16 }}>
+          <Button
+            title={isFavorite ? "Added to Favorites" : "Add to Favorites"}
+            onPress={addToFavorites}
+            disabled={isFavorite}
+          />
+        </View>
+        {error && <Text style={{ marginTop: 8, color: 'red' }}>{error}</Text>}
       </View>
-      
-      <Text className="text-xl font-pbold text-primary mb-2">Ingredients:</Text>
-      {recipe.ingredients.map((ingredient, index) => (
-        <Text key={index} className="text-base mb-1">• {ingredient}</Text>
-      ))}
-      
-      <Text className="text-xl font-pbold text-primary mt-4 mb-2">Instructions:</Text>
-      {recipe.instructions.map((step, index) => (
-        <Text key={index} className="text-base mb-2">{step}</Text>
-      ))}
     </ScrollView>
   );
 };
 
-export default RecipePage;
+export default RecipeDetailPage;
