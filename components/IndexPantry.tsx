@@ -67,7 +67,7 @@ const IndexPantry = () => {
         data={items}
         keyExtractor={(item) => item.SK}
         renderItem={({ item }) => (
-          <View className="flex-row justify-between bg-white p-3 mx-4 mb-3 rounded-md shadow-sm">
+          <View className="flex justify-between bg-white p-3 mx-4 mb-3 rounded-md shadow-sm">
             <Text className="text-base font-pmedium text-primary">
               {item.name}
             </Text>
