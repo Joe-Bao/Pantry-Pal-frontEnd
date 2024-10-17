@@ -5,15 +5,17 @@ import {
   Text,
   FlatList,
   TouchableOpacity,
+  Modal,
   RefreshControl,
 } from "react-native";
 import { useRouter } from "expo-router";
 import CustomButton from "@/components/CustomButton";
 import { useAuth } from "@/app/AuthContext";
 import { KeyToId } from "@/utils/client/format";
-import { getAllUserItems, deleteUserItem } from "@/utils/api";
+import { getAllUserItems, deleteUserItem, patchUserItem, PatchedItemPatch } from "@/utils/api";
 import { Item } from "@/utils/api/types.gen";
 import { API_BASE_URL } from "@/constants";
+import DateTimePicker from '@react-native-community/datetimepicker';
 
 export default function PantryPage() {
   const router = useRouter();
@@ -23,6 +25,9 @@ export default function PantryPage() {
   const [error, setError] = useState<string>("");
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [refreshing, setRefreshing] = useState<boolean>(false);
+  const [modalVisible, setModalVisible] = useState(false);
+  const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
+  const [expiryDate, setExpiryDate] = useState(new Date());
 
   useFocusEffect(
     React.useCallback(() => {
@@ -88,13 +93,46 @@ export default function PantryPage() {
     }
   };
 
+  const handleEnterExpiry = (itemId: string) => {
+    setSelectedItemId(itemId);
+    setExpiryDate(new Date()); // Set to current date by default
+    setModalVisible(true);
+  };
+
+  const saveExpiryDate = async () => {
+    if (!user || !user.PK || !selectedItemId) return;
+    const userId = KeyToId(user.PK);
+    const newExpiryDate = Math.floor(expiryDate.getTime() / 1000); // Convert to Unix timestamp
+  
+    try {
+      const patchData: PatchedItemPatch = { expiresAt: newExpiryDate };
+      
+      const response = await patchUserItem({
+        path: { userId, itemId: selectedItemId },
+        body: patchData,
+        baseUrl: API_BASE_URL,
+      });
+      
+      // Update the item in the local state
+      setItems((prevItems) =>
+        prevItems.map((item) =>
+          KeyToId(item.SK) === selectedItemId ? { ...item, expiresAt: newExpiryDate } : item
+        )
+      );
+      setModalVisible(false);
+    } catch (error) {
+      console.error("Failed to update item expiry:", error);
+      setError("Failed to update item expiry. Please try again.");
+    }
+  };
+
   const renderItem = ({ item }: { item: Item }) => {
     const currentDate = new Date();
     const expirationDate = new Date(item.expiresAt * 1000);
     const oneWeekInMs = 7 * 24 * 60 * 60 * 1000; // one week in milliseconds
     const isExpiringSoon =
       expirationDate.getTime() - currentDate.getTime() < oneWeekInMs;
-
+  
     return (
       <View className="mb-4 p-4 bg-white rounded-lg shadow-sm">
         <View className="flex-row justify-between items-center">
@@ -104,19 +142,32 @@ export default function PantryPage() {
             </Text>
             <Text
               className={`text-sm ${
-                isExpiringSoon ? "text-red-500" : "text-gray-500"
+                item.expiresAt === 0 ? "text-yellow-500" : isExpiringSoon ? "text-red-500" : "text-gray-500"
               }`}
             >
-              Expires: {expirationDate.toLocaleDateString()}
+              {item.expiresAt === 0 ? "No expiry set" : `Expires: ${expirationDate.toLocaleDateString()}`}
             </Text>
           </View>
-          <TouchableOpacity
-            onPress={() => handleDeleteItem(KeyToId(item.SK))}
-            className="bg-red-500 rounded-lg py-2 px-3"
-            activeOpacity={0.7}
-          >
-            <Text className="text-white font-psemibold text-base">Delete</Text>
-          </TouchableOpacity>
+          <View className="flex-row">
+            {item.expiresAt === 0 && (
+              <TouchableOpacity
+                onPress={() => handleEnterExpiry(KeyToId(item.SK))}
+                className="bg-blue-500 rounded-lg py-2 px-3 mr-2"
+                activeOpacity={0.7}
+              >
+                <Text className="text-white font-psemibold text-base">
+                  Enter Expiry
+                </Text>
+              </TouchableOpacity>
+            )}
+            <TouchableOpacity
+              onPress={() => handleDeleteItem(KeyToId(item.SK))}
+              className="bg-red-500 rounded-lg py-2 px-3"
+              activeOpacity={0.7}
+            >
+              <Text className="text-white font-psemibold text-base">Delete</Text>
+            </TouchableOpacity>
+          </View>
         </View>
       </View>
     );
@@ -176,6 +227,41 @@ export default function PantryPage() {
           </View>
         </View>
       </View>
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={modalVisible}
+        onRequestClose={() => setModalVisible(false)}
+      >
+        <View className="flex-1 justify-center items-center bg-black/50">
+          <View className="bg-white p-6 rounded-lg w-4/5">
+            <Text className="text-lg font-psemibold mb-4">Enter Expiry Date</Text>
+            <DateTimePicker
+              value={expiryDate}
+              mode="date"
+              display="default"
+              onChange={(event, selectedDate) => {
+                const currentDate = selectedDate || expiryDate;
+                setExpiryDate(currentDate);
+              }}
+            />
+            <View className="flex-row justify-end mt-4">
+              <TouchableOpacity
+                onPress={() => setModalVisible(false)}
+                className="bg-gray-300 rounded-lg py-2 px-4 mr-2"
+              >
+                <Text>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={saveExpiryDate}
+                className="bg-primary rounded-lg py-2 px-4"
+              >
+                <Text className="text-white">Save</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
