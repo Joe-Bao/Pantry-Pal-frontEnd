@@ -10,8 +10,8 @@ export default function HomePage() {
     <SafeAreaView className="flex-1 bg-white">
       <View className="flex-1 flex-row p-6 space-x-6">
         {/* Left Column - Suggested Recipes */}
-        <View className="w-[28%]">
-          <IndexRecipes />
+        <View className="w-[29%]">
+          <IndexPantry />
         </View>
 
         {/* Middle Column - My Lists (top) and My Pantry (bottom) */}
@@ -20,13 +20,13 @@ export default function HomePage() {
             <IndexLists />
           </View>
           <View className="flex-1">
-            <IndexPantry />
+            <IndexStats />
           </View>
         </View>
 
         {/* Right Column - Your Impact (Stats) */}
-        <View className="w-[28%]">
-          <IndexStats />
+        <View className="w-[29%]">
+          <IndexRecipes />
         </View>
       </View>
     </SafeAreaView>

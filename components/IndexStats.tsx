@@ -1,45 +1,63 @@
 import React from 'react';
-import { View, Text, ScrollView } from 'react-native';
+import { View, Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 // Define the type for the icon names
-type IconName = 'leaf-outline' | 'cash-outline' | 'flame-outline';
+type IconName = 'leaf-outline' | 'cash-outline' | 'flame-outline' | 'calendar-outline';
 
 // Define the type for the StatItem props
 interface StatItemProps {
   icon: IconName;
-  label: string;
   value: string;
+  label: string;
 }
 
 const dummyStats = {
   wasteReduced: 15.5,
   moneySaved: 78.20,
-  streakDays: 7,
+  streakWeeks: 5,
+  mealsPlanned: 12,
 };
 
 const IndexStats: React.FC = () => {
   return (
-    <View className="flex-1 bg-highlight/20 rounded-lg shadow-md">
-      <ScrollView contentContainerStyle={{ padding: 16 }}>
-        <Text className="text-xl font-pbold mb-4 text-primary">Your Impact</Text>
-        <View className="space-y-3">
-          <StatItem icon="leaf-outline" label="Waste Reduced" value={`${dummyStats.wasteReduced} kg`} />
-          <StatItem icon="cash-outline" label="Money Saved" value={`$${dummyStats.moneySaved.toFixed(2)}`} />
-          <StatItem icon="flame-outline" label="Streak" value={`${dummyStats.streakDays} days`} />
+    <View className="flex-1 bg-secondary/20 rounded-lg shadow-md p-4">
+      <Text className="text-xl font-pbold mb-4 text-primary">Your Impact</Text>
+      <View className="flex-1 justify-between">
+        <View className="flex-row justify-between mb-4">
+          <StatItem 
+            icon="leaf-outline" 
+            value={`${dummyStats.wasteReduced}kg`} 
+            label="Waste Reduced" 
+          />
+          <StatItem 
+            icon="cash-outline" 
+            value={`$${dummyStats.moneySaved.toFixed(2)}`} 
+            label="Saved" 
+          />
         </View>
-      </ScrollView>
+        <View className="flex-row justify-between">
+          <StatItem 
+            icon="flame-outline" 
+            value={`${dummyStats.streakWeeks}`} 
+            label="Week Streak" 
+          />
+          <StatItem 
+            icon="calendar-outline" 
+            value={`${dummyStats.mealsPlanned}`} 
+            label="Meals Planned" 
+          />
+        </View>
+      </View>
     </View>
   );
 };
 
-const StatItem: React.FC<StatItemProps> = ({ icon, label, value }) => (
-  <View className="flex-row items-center bg-white p-3 rounded-md shadow-sm">
-    <Ionicons name={icon} size={24} color="#548C2F" style={{ marginRight: 12 }} />
-    <View className="flex-1">
-      <Text className="text-base font-pmedium text-primary">{label}</Text>
-      <Text className="text-lg font-pbold text-highlight-100">{value}</Text>
-    </View>
+const StatItem: React.FC<StatItemProps> = ({ icon, value, label }) => (
+  <View className="bg-white rounded-md shadow-sm p-3 items-center flex-1 mx-2">
+    <Ionicons name={icon} size={24} color="#548C2F" style={{ marginBottom: 4 }} />
+    <Text className="text-lg font-pbold text-highlight-100">{value}</Text>
+    <Text className="text-sm font-pmedium text-primary text-center">{label}</Text>
   </View>
 );
 

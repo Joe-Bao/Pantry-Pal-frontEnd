@@ -44,7 +44,7 @@ const IndexPantry = () => {
 
   if (isLoading) {
     return (
-      <View className="flex-1 bg-secondary/20 rounded-lg shadow-md justify-center items-center">
+      <View className="flex-1 bg-highlight/25 rounded-lg shadow-md justify-center items-center">
         <ActivityIndicator size="large" color="#548C2F" />
       </View>
     );
@@ -52,14 +52,14 @@ const IndexPantry = () => {
 
   if (error) {
     return (
-      <View className="flex-1 bg-secondary/20 rounded-lg shadow-md justify-center items-center">
+      <View className="flex-1 bg-highlight/25 rounded-lg shadow-md justify-center items-center">
         <Text className="text-red-500">{error}</Text>
       </View>
     );
   }
 
   return (
-    <View className="flex-1 bg-secondary/20 rounded-lg shadow-md">
+    <View className="flex-1 bg-highlight/25 rounded-lg shadow-md">
       <FlatList
         ListHeaderComponent={
           <Text className="text-xl font-pbold text-primary p-4">My Pantry</Text>
@@ -72,7 +72,7 @@ const IndexPantry = () => {
               {item.name}
             </Text>
             <Text className="text-base font-psemibold text-highlight-100">
-              {item.quantity} {item.unit}
+              {parseFloat(item.quantity).toFixed(parseFloat(item.quantity) % 1 !== 0 ? 2 : 0)} {item.unit}
             </Text>
           </View>
         )}
