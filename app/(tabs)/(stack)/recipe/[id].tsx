@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, Image, ScrollView, Alert, ActivityIndicator } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { getRecipeInfoWebApi, createUserRecipe } from '@/utils/api/services.gen';
+import { getRecipeInfoWebApi, createUserRecipe, createRecipeItem } from '@/utils/api/services.gen';
 import { useAuth } from '@/app/AuthContext';
-import { RecipePreviewInfo } from '@/utils/api/types.gen';
+import { RecipePreviewInfo, ItemCreate } from '@/utils/api/types.gen';
 import { API_BASE_URL } from '@/constants';
 import { KeyToId } from '@/utils/client/format';
 import CustomButton from "@/components/CustomButton";
@@ -70,20 +70,40 @@ const RecipeDetailPage: React.FC = () => {
         readyInMinutes: recipeInfo.recipe.readyInMinutes
       };
   
-      const response = await createUserRecipe({
+      // Add the recipe to favorites
+      const recipeResponse = await createUserRecipe({
         path: { userId },
         body: recipeCreate,
         baseUrl: API_BASE_URL,
       });
   
-      if (response.data) {
+      if (recipeResponse.data) {
+        const recipeId = KeyToId(recipeResponse.data.SK);
+  
+        // Add each ingredient as a RecipeItem
+        for (const ingredient of recipeInfo.ingredients) {
+          const itemCreate: ItemCreate = {
+            name: ingredient.name,
+            quantity: ingredient.quantity,
+            unit: ingredient.unit,
+            price: ingredient.price,
+            expiresAt: ingredient.expiresAt,
+          };
+  
+          await createRecipeItem({
+            path: { userId, recipeId },
+            body: itemCreate,
+            baseUrl: API_BASE_URL,
+          });
+        }
+  
         setIsFavorite(true);
-        Alert.alert("Success", "Recipe added to favorites!");
+        Alert.alert("Success", "Recipe and ingredients added to favorites!");
       } else {
         throw new Error("Failed to add recipe to favorites");
       }
     } catch (error) {
-      setError("Failed to add recipe to favorites. Please try again.");
+      setError("Failed to add recipe and ingredients to favorites. Please try again.");
     }
   };
 

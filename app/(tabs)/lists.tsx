@@ -95,6 +95,7 @@ export default function Lists() {
     setError("");
     try {
       const userId = KeyToId(user.PK);
+
       await deleteUserList({
         path: { userId: userId, listId: listId },
         baseUrl: API_BASE_URL,
@@ -103,8 +104,8 @@ export default function Lists() {
         prevLists.filter((list) => KeyToId(list.SK) !== listId)
       );
     } catch (error: unknown) {
-      console.error("Failed to delete list:", error);
-      setError("Failed to delete list. Please try again.");
+      setIsLoading(false);
+      onRefresh();
     } finally {
       setIsLoading(false);
     }
