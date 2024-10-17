@@ -8,26 +8,25 @@ import { KeyToId } from '@/utils/client/format';
 import { API_BASE_URL } from '@/constants';
 
 
-// Update the RecipeCard component to be a clickable card
 const RecipeCard: React.FC<{ recipe: Recipe }> = ({ recipe }) => {
-  const router = useRouter();
-
-  return (
-    <Pressable
-      onPress={() => router.push(`/(stack)/recipe/${KeyToId(recipe.SK)}`)}
-      className="bg-white rounded-lg shadow-md overflow-hidden m-2 w-[30%] min-w-[200px]"
-    >
-      <Image source={{ uri: recipe.img }} className="w-full h-36" />
-      <View className="p-4">
-        <Text className="text-base font-pbold text-primary mb-2" numberOfLines={2}>{recipe.name}</Text>
-        <View className="flex-row justify-between">
-          <Text className="text-xs font-pmedium text-secondary">Serves: {recipe.servings}</Text>
-          <Text className="text-xs font-pmedium text-secondary">{recipe.readyInMinutes}</Text>
+    const router = useRouter();
+  
+    return (
+      <Pressable
+        onPress={() => router.push(`/(stack)/recipe?id=${KeyToId(recipe.SK)}`)}
+        className="bg-white rounded-lg shadow-md overflow-hidden m-2 w-[30%] min-w-[200px]"
+      >
+        <Image source={{ uri: recipe.img }} className="w-full h-36" />
+        <View className="p-4">
+          <Text className="text-base font-pbold text-primary mb-2" numberOfLines={2}>{recipe.name}</Text>
+          <View className="flex-row justify-between">
+            <Text className="text-xs font-pmedium text-secondary">Serves: {recipe.servings}</Text>
+            <Text className="text-xs font-pmedium text-secondary">{recipe.readyInMinutes} min</Text>
+          </View>
         </View>
-      </View>
-    </Pressable>
-  );
-};
+      </Pressable>
+    );
+  };
 
 const UserRecipesPage: React.FC = () => {
     const { width } = useWindowDimensions();

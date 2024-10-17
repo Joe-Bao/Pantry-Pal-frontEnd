@@ -1,1 +1,1 @@
-export const API_BASE_URL = "https://wildcat-balanced-deadly.ngrok-free.app";
+export const API_BASE_URL = "https://hip-hamster-knowing.ngrok-free.app";
