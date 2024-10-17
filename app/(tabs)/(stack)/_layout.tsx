@@ -15,6 +15,8 @@ export default function StackLayout() {
       <Stack.Screen name="item" options={{ title: "Item Details " }} />
       <Stack.Screen name="profile" options={{ title: "Profile" }} />
       <Stack.Screen name="add-item" options={{ title: "Add Pantry" }} />
+      <Stack.Screen name="recipe" options={{ title: "Recipe Info" }} />
+      <Stack.Screen name="recipe/[id]" options={{ title: "Recipe Info" }} />
       {/* Add other stack screens here if you have any */}
     </Stack>
   );

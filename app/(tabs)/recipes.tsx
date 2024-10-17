@@ -64,7 +64,7 @@ const RecipesPage: React.FC = () => {
     return (
       <View className="flex-1 justify-center items-center">
         <ActivityIndicator size="large" color="#0000ff" />
-        <Text className="mt-4 text-primary">Loading recipes...</Text>
+        <Text className="mt-4 text-primary text-lg">Loading recipes...</Text>
       </View>
     );
   }

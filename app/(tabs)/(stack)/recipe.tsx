@@ -4,7 +4,7 @@ import {
   Text,
   Image,
   ScrollView,
-  TouchableOpacity,
+  ActivityIndicator,
   Alert,
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -92,7 +92,8 @@ export default function RecipeDetails() {
   if (isLoading) {
     return (
       <View className="flex-1 justify-center items-center">
-        <Text>Loading...</Text>
+        <ActivityIndicator size="large" color="#0000ff" />
+        <Text className="mt-4 text-primary text-lg">Loading recipe...</Text>
       </View>
     );
   }
