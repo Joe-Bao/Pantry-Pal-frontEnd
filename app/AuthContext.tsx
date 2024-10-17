@@ -64,7 +64,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
           path: { userId: token },
           baseUrl: API_BASE_URL,
         });
-        const user = await response.data;
+        const user = response.data;
         if (user) {
           setIsLoggedIn(true);
           setUser(user);

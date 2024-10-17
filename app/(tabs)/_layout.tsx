@@ -56,9 +56,18 @@ export default function TabLayout() {
       <Tabs.Screen
         name="recipes"
         options={{
-          title: "Recipes",
+          title: "Suggested Recipes",
           tabBarIcon: ({ color }) => (
             <MaterialIcons name="library-books" size={30} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="user-recipes"
+        options={{
+          title: "Favourite Recipes",
+          tabBarIcon: ({ color }) => (
+            <MaterialIcons name="favorite" size={30} color={color} />
           ),
         }}
       />

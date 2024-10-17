@@ -55,7 +55,7 @@ export default function AddItem() {
         quantity: quantity,
         unit,
         price: price,
-        expiresAt: Math.floor(new Date(expiryDate).getTime() / 1000), // Convert to Unix timestamp
+        expiresAt: expiryDate === "0" || expiryDate === "" ? 0 : Math.floor(new Date(expiryDate).getTime() / 1000), // Convert to Unix timestamp
       };
 
       const userId = KeyToId(user.PK);
