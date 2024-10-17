@@ -4,8 +4,10 @@ import { useAuth } from "../../AuthContext";
 import { patchUser } from "@/utils/api";
 import { PatchedUserInfoPatch } from "@/utils/api/types.gen";
 import CustomButton from "@/components/CustomButton";
-import { KeyToId } from "@/utils/client/format";
+import { ALLOWED_DIETS, CapitalizeWords, KeyToId } from "@/utils/client/format";
 import { API_BASE_URL } from "@/constants";
+import LabeledSwitch from "@/components/LabeledSwitch";
+
 
 export default function ProfilePage() {
   const { user, logout, updateUser } = useAuth();
@@ -96,19 +98,6 @@ export default function ProfilePage() {
       </View>
 
       <View className="mb-4">
-        <Text className="text-lg font-pbold mb-1">Diets:</Text>
-        {isEditing ? (
-          <TextInput
-            className="border border-gray-300 rounded-lg p-2 text-lg"
-            value={editedUser.diets?.join(", ")}
-            onChangeText={(text) => handleChange("diets", text.split(", "))}
-          />
-        ) : (
-          <Text className="text-lg">{user.diets.join(", ")}</Text>
-        )}
-      </View>
-
-      <View className="mb-4">
         <Text className="text-lg font-pbold mb-1">Intolerances:</Text>
         {isEditing ? (
           <TextInput
@@ -120,6 +109,37 @@ export default function ProfilePage() {
           />
         ) : (
           <Text className="text-lg">{user.intolerances.join(", ")}</Text>
+        )}
+      </View>
+
+      <View className="mb-4">
+        <Text className="text-lg font-pbold mb-1">Diets:</Text>
+        {isEditing ? (
+          <View className={`relative w-[350px] mt-1`}>
+            {ALLOWED_DIETS.map((diet) => (
+              <View className="mt-2" key={diet}>
+                <LabeledSwitch
+                  label={CapitalizeWords(diet)}
+                  value={!!editedUser.diets?.includes(diet)}
+                  onValueChange={(newValue) => {
+                    if (newValue) {
+                      handleChange(
+                        "diets",
+                        editedUser.diets ? [...editedUser.diets, diet] : [diet]
+                      );
+                    } else {
+                      handleChange(
+                        "diets",
+                        editedUser.diets?.filter((item) => item.toLowerCase() !== diet) || []
+                      );
+                    }
+                  }}
+                />
+              </View>
+            ))}
+          </View>
+        ) : (
+          <Text className="text-lg">{user.diets.join(", ")}</Text>
         )}
       </View>
 

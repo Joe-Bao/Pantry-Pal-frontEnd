@@ -73,7 +73,7 @@ export default function Register() {
             value={username}
             handleChangeText={setUsername}
             placeholder="Username"
-            otherStyles="mt-2"
+            otherStyles="mt-4"
           />
           <FormField
             title="Email"
@@ -81,7 +81,7 @@ export default function Register() {
             handleChangeText={setEmail}
             placeholder="Email"
             keyboardType="email-address"
-            otherStyles="mt-1"
+            otherStyles="mt-4"
           />
           <FormField
             title="Password"
@@ -89,14 +89,14 @@ export default function Register() {
             handleChangeText={setPassword}
             placeholder="Password"
             secureTextEntry={true}
-            otherStyles="mt-1"
+            otherStyles="mt-4"
           />
           <FormField
             title="Date of Birth"
             value={birthday}
             handleChangeText={setBirthday}
             placeholder="YYYY-MM-DD"
-            otherStyles="mt-1"
+            otherStyles="mt-4"
           />
           <CustomButton
             title="Register"
