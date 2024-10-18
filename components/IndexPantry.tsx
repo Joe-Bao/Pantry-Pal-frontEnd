@@ -64,6 +64,13 @@ const IndexPantry = () => {
         ListHeaderComponent={
           <Text className="text-xl font-pbold text-primary p-4">My Pantry</Text>
         }
+        ListEmptyComponent={
+          <View className="flex-1 justify-center items-center p-4">
+            <Text className="text-secondary">
+              You don't have any pantry items yet. Add a new item your pantry to get started!
+            </Text>
+          </View>
+        }
         data={items}
         keyExtractor={(item) => item.SK}
         renderItem={({ item }) => (

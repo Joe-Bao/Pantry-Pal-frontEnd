@@ -65,6 +65,13 @@ const IndexRecipes = () => {
         ListHeaderComponent={
           <Text className="text-xl font-pbold text-primary p-4">Favourite Recipes</Text>
         }
+        ListEmptyComponent={
+          <View className="flex-1 justify-center items-center p-4">
+            <Text className="text-secondary">
+              You don't have any favourited recipes yet. Go to suggested recipes to add one!
+            </Text>
+          </View>
+        }
         data={recipes}
         keyExtractor={(item) => item.SK}
         renderItem={({ item }) => (

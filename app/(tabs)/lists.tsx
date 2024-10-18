@@ -18,6 +18,7 @@ import { ShoppingList } from "@/utils/api/types.gen";
 import { KeyToId } from "@/utils/client/format";
 import { createUserList, deleteUserList } from "@/utils/api";
 import { API_BASE_URL } from "@/constants";
+import { useFocusEffect } from '@react-navigation/native';
 
 export default function Lists() {
   const [lists, setLists] = useState<ShoppingList[]>([]);
@@ -28,9 +29,11 @@ export default function Lists() {
   const router = useRouter();
   const { fetchUserLists, user } = useAuth();
 
-  useEffect(() => {
-    loadLists();
-  }, []);
+  useFocusEffect(
+    React.useCallback(() => {
+      loadLists();
+    }, [])
+  );
 
   const loadLists = async () => {
     setIsLoading(true);
@@ -104,8 +107,7 @@ export default function Lists() {
         prevLists.filter((list) => KeyToId(list.SK) !== listId)
       );
     } catch (error: unknown) {
-      setIsLoading(false);
-      onRefresh();
+      console.log("Failed to delete list:", error);
     } finally {
       setIsLoading(false);
     }

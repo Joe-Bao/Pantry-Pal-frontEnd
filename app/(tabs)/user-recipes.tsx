@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useCallback } from 'react';
 import { View, Text, Image, ScrollView, useWindowDimensions, Pressable } from 'react-native';
 import { Link, useRouter } from 'expo-router';
+import { useFocusEffect } from '@react-navigation/native';
 import { getAllUserRecipes } from '@/utils/api';
 import { Recipe } from '@/utils/api/types.gen';
 import { useAuth } from '@/app/AuthContext';
@@ -28,7 +29,7 @@ const RecipeCard: React.FC<{ recipe: Recipe }> = ({ recipe }) => {
     );
   };
 
-const UserRecipesPage: React.FC = () => {
+  const UserRecipesPage: React.FC = () => {
     const { width } = useWindowDimensions();
     const isLargeScreen = width >= 768;
     const padding = isLargeScreen ? 'p-8' : 'p-4';
@@ -37,32 +38,34 @@ const UserRecipesPage: React.FC = () => {
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    useEffect(() => {
-        const fetchRecipes = async () => {
-          if (!user || !user.PK) return;
-          setIsLoading(true);
-          setError(null);
-          try {
+    const fetchRecipes = useCallback(async () => {
+        if (!user || !user.PK) return;
+        setIsLoading(true);
+        setError(null);
+        try {
             const userId = KeyToId(user.PK);
             const response = await getAllUserRecipes({
-              path: { userId },
-              baseUrl: API_BASE_URL,
+                path: { userId },
+                baseUrl: API_BASE_URL,
             });
             if (response.data) {
-              setRecipes(response.data);
+                setRecipes(response.data);
             } else {
-              throw new Error("Invalid response format for recipes");
+                throw new Error("Invalid response format for recipes");
             }
-          } catch (err) {
+        } catch (err) {
             console.error("Failed to load recipes:", err);
             setError("Failed to load recipes. Please try again.");
-          } finally {
+        } finally {
             setIsLoading(false);
-          }
-        };
-    
-        fetchRecipes();
-      }, [user]);
+        }
+    }, [user]);
+
+    useFocusEffect(
+        useCallback(() => {
+            fetchRecipes();
+        }, [fetchRecipes])
+    );
 
       return (
         <View className="flex-1 p-6">

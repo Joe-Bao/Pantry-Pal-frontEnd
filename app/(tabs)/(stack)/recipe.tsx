@@ -15,9 +15,13 @@ import {
   getUserRecipe,
   patchUserRecipe,
   deleteUserRecipe,
+  getAllRecipeItems,
+  createUserList,
+  createListItem,
 } from "@/utils/api";
-import { Recipe } from "@/utils/api/types.gen";
+import { Recipe, Item } from "@/utils/api/types.gen";
 import { API_BASE_URL } from "@/constants";
+
 import { parseSync } from "@babel/core";
 
 export default function RecipeDetails() {
@@ -30,10 +34,12 @@ export default function RecipeDetails() {
   const [recipe, setRecipe] = useState<Recipe | null>(null);
   const [error, setError] = useState<string>("");
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [ingredients, setIngredients] = useState<Item[]>([]);
 
   useEffect(() => {
     if (user && user.PK) {
       loadRecipeDetails();
+      loadRecipeIngredients();
     }
   }, [recipeId, user]);
 
@@ -56,6 +62,23 @@ export default function RecipeDetails() {
       setError("Failed to load recipe details. Please try again.");
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const loadRecipeIngredients = async () => {
+    if (!user || !user.PK) return;
+    try {
+      const userId = KeyToId(user.PK);
+      const response = await getAllRecipeItems({
+        path: { userId, recipeId },
+        baseUrl: API_BASE_URL,
+      });
+      if (response.data) {
+        setIngredients(response.data);
+      }
+    } catch (error) {
+      console.error("Failed to load recipe ingredients:", error);
+      setError("Failed to load recipe ingredients. Please try again.");
     }
   };
 
@@ -91,10 +114,59 @@ export default function RecipeDetails() {
   };
 
   const handleAddToShoppingList = async () => {
-    if (!user || !user.PK) return;
+    if (!user || !user.PK || !recipe) {
+      Alert.alert("Error", "User information is missing");
+      return;
+    }
     setIsLoading(true);
-    setIsLoading(false);
-  }
+    try {
+      const userId = KeyToId(user.PK);
+      
+      // Create a new shopping list
+      const newListResponse = await createUserList({
+        body: { name: `${recipe.name} Ingredients` },
+        path: { userId },
+        baseUrl: API_BASE_URL,
+      });
+  
+      if (!newListResponse.data) {
+        throw new Error("Failed to create new shopping list");
+      }
+  
+      const newListId = KeyToId(newListResponse.data.SK);
+  
+      // Add each ingredient to the new shopping list
+      for (const ingredient of ingredients) {
+        await createListItem({
+          body: {
+            name: ingredient.name,
+            quantity: ingredient.quantity,
+            unit: ingredient.unit,
+            price: ingredient.price,
+            expiresAt: 0, // Set expiry to 0 as requested
+          },
+          path: { userId, listId: newListId },
+          baseUrl: API_BASE_URL,
+        });
+      }
+  
+      Alert.alert(
+        "Success",
+        `Ingredients added to new shopping list: ${newListResponse.data.name}`,
+        [
+          {
+            text: "OK",
+            onPress: () => router.push("/(tabs)/lists"),
+          },
+        ]
+      );
+    } catch (error) {
+      console.error("Failed to add ingredients to shopping list:", error);
+      Alert.alert("Error", "Failed to add ingredients to shopping list. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -132,6 +204,14 @@ export default function RecipeDetails() {
         <Text className="text-base text-secondary mb-2">Serves: {recipe.servings}</Text>
         <Text className="text-base text-secondary mb-4">Ready in: {recipe.readyInMinutes} minutes</Text>
 
+
+        <Text className="text-lg font-psemibold text-primary mb-2 mt-4">Ingredients:</Text>
+        {ingredients.map((ingredient, index) => (
+          <Text key={index} className="text-base text-secondary mb-2">
+            {ingredient.quantity} {ingredient.unit} {ingredient.name}
+          </Text>
+        ))}
+
         <Text className="text-lg font-psemibold text-primary mb-2">Instructions:</Text>
         {recipe.instructions.map((step, index) => (
           <Text key={index} className="text-base text-secondary mb-2">
@@ -147,11 +227,12 @@ export default function RecipeDetails() {
       </View>
 
       <View className="flex-row justify-center space-x-2 px-12 mb-10">
-      <CustomButton
+        <CustomButton
           title="Add Ingredients to New Shopping List"
           handlePress={handleAddToShoppingList}
           containerStyles="py-3 px-5 mr-6 flex-1 bg-secondary"
           textStyles="text-white text-center"
+          isLoading={isLoading}
         />
         <CustomButton
           title="Remove Recipe from Favourites"
@@ -161,7 +242,7 @@ export default function RecipeDetails() {
         />
         <CustomButton
           title="Back to Recipes"
-          handlePress={() => router.push("/(tabs)/recipes")}
+          handlePress={() => router.push("/(tabs)/user-recipes")}
           containerStyles="py-3 px-5 ml-6 flex-1 bg-primary"
           textStyles="text-white text-center"
         />

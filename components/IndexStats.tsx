@@ -13,10 +13,10 @@ interface StatItemProps {
 }
 
 const dummyStats = {
-  wasteReduced: 15.5,
-  moneySaved: 78.20,
-  streakWeeks: 5,
-  mealsPlanned: 12,
+  wasteReduced: 0.0,
+  moneySaved: 0.00,
+  streakWeeks: 0,
+  mealsPlanned: 0,
 };
 
 const IndexStats: React.FC = () => {

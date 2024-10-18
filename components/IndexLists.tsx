@@ -76,6 +76,13 @@ const IndexLists = () => {
         ListHeaderComponent={
           <Text className="text-xl font-pbold text-primary p-4">My Lists</Text>
         }
+        ListEmptyComponent={
+          <View className="flex-1 justify-center items-center p-4">
+            <Text className="text-secondary">
+              You don't have any lists yet. Create a new list to get started!
+            </Text>
+          </View>
+        }
         data={lists}
         keyExtractor={(item) => item.SK}
         renderItem={({ item, index }) => (

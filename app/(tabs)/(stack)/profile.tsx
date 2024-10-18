@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from "react";
 import { View, Text, TextInput, ScrollView, Alert } from "react-native";
 import { useAuth } from "../../AuthContext";
-import { patchUser } from "@/utils/api";
+import { patchUser, getUser } from "@/utils/api";
 import { PatchedUserInfoPatch } from "@/utils/api/types.gen";
 import CustomButton from "@/components/CustomButton";
 import { ALLOWED_DIETS, CapitalizeWords, KeyToId } from "@/utils/client/format";
 import { API_BASE_URL } from "@/constants";
 import LabeledSwitch from "@/components/LabeledSwitch";
+import { useFocusEffect } from '@react-navigation/native';
 
 
 export default function ProfilePage() {
@@ -14,16 +15,37 @@ export default function ProfilePage() {
   const [editedUser, setEditedUser] = useState<PatchedUserInfoPatch>({});
   const [isEditing, setIsEditing] = useState(false);
 
-  useEffect(() => {
+  useFocusEffect(
+    React.useCallback(() => {
+      refreshUserData();
+      if (user) {
+        setEditedUser({
+          email: user.email,
+          allergies: user.allergies,
+          diets: user.diets,
+          intolerances: user.intolerances,
+        });
+      }
+      setIsEditing(false);
+    }, [user])
+  );
+  
+  const refreshUserData = async () => {
     if (user) {
-      setEditedUser({
-        email: user.email,
-        allergies: user.allergies,
-        diets: user.diets,
-        intolerances: user.intolerances,
-      });
+      try {
+        const userId = KeyToId(user.PK);
+        const response = await getUser({
+          path: { userId: userId },
+          baseUrl: API_BASE_URL,
+        });
+        if (response.data) {
+          updateUser(response.data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch user data:", error);
+      }
     }
-  }, [user]);
+  };
 
   const handleChange = (
     field: keyof PatchedUserInfoPatch,

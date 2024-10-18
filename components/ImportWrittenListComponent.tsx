@@ -16,6 +16,8 @@ import {
 import { Buffer } from "buffer";
 import { useAuth } from "@/app/AuthContext";
 import { KeyToId } from "@/utils/client/format";
+import { API_BASE_URL } from "@/constants";
+import { useLocalSearchParams } from "expo-router";
 
 export default function QRCodeScannerComponent() {
   const cameraRef = useRef<CameraView>(null);
@@ -23,6 +25,9 @@ export default function QRCodeScannerComponent() {
   const [permission, requestPermission] = useCameraPermissions();
   const [cameraReady, setCameraReady] = useState<boolean>(false);
   const { user } = useAuth();
+
+  const params = useLocalSearchParams();
+  const listId: string = Array.isArray(params.id) ? params.id[0] : params.id;
 
   if (!permission) {
     // Camera permissions are still loading.
@@ -58,9 +63,9 @@ export default function QRCodeScannerComponent() {
          * TODO: list id is hardcoded but needs to be passed in as a prop (?) or
          * some other way
          */
-        const url = `https://capable-vulture-pure.ngrok-free.app/users/${KeyToId(
+        const url = `${API_BASE_URL}/users/${KeyToId(
           user.PK
-        )}/lists/36AFLQElrNPZTdx1hMX2_/add-items-from-image/`;
+        )}/lists/${listId}/add-items-from-image/`;
         const res = await fetch(url, {
           method: "POST",
           headers: {

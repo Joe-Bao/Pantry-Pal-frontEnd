@@ -265,7 +265,7 @@ export default function ListDetails() {
               />
               <CustomButton
                 title="Add Items From Image"
-                handlePress={() => router.push("/(scan)/scanList")}
+                handlePress={() => router.push(`/(scan)/scanList?id=${listId}`)}
                 containerStyles="py-3 px-5 mr-2 bg-primary"
                 textStyles="text-white"
                 isLoading={isLoading}
