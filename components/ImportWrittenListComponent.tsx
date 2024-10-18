@@ -74,7 +74,6 @@ export default function QRCodeScannerComponent() {
           body: Buffer.from(image.base64, "base64"),
         });
         const data = await res.json();
-        console.log(data);
       } catch (e) {
         console.error(e);
       }
