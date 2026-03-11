@@ -1,43 +1,45 @@
-# Welcome to Pantry Pal: Eat smart, live sustainably 👋
 
-## Description
+# 🥗 Pantry Pal: Eat smart, live sustainably 👋
 
-Pantry Pal is a mobile application designed specifically for university students to help them:
+> **Project Architecture Note** > This repository contains the Frontend UI/UX implementation for Pantry Pal. As the **Backend Developer** for this project, my primary focus was designing the API architecture. This frontend serves to demonstrate the core user flows and API integrations.  
+> 
+> ⚙️ **Backend Repository:** [Click here to view the Django API architecture](https://github.com/Joe-Bao/Pantry-Pal-backend)
 
-#### Reduce food waste
+## 📖 Description
+Pantry Pal is a mobile application designed specifically for university students to help them manage their groceries, reduce waste, and eat healthier.
 
-Track pantry items, create smart shopping lists, and discover recipes that use up existing ingredients.
+### 🌟 Key Features
+* **Reduce Food Waste:** Track pantry items, create smart shopping lists, and discover recipes that use up existing ingredients.
+* **Save Money:** Minimize impulse buys, avoid duplicate purchases, and make the most of your groceries.
+* **Eat Healthier:** Discover new recipes, explore diverse cuisines, and make informed choices based on dietary needs.
+* **Simplify Meal Planning:** Get personalized recipe recommendations tailored to your pantry.
+* **Smart Scanning:** Easily add items to your digital pantry by scanning barcodes.
+* **Multi-device Syncing:** Access your pantry and shopping list from your tablet or a handy display on your shopping bag.
 
-#### Save money
+## 🚀 Setup & Installation
 
-Minimize impulse buys, avoid duplicate purchases, and make the most of your groceries.
+This project is built with React Native and Expo. We recommend simulating on an iPad Air M2 11-inch for the best experience.
 
-#### Eat healthier
+### Prerequisites
+Make sure you have [Node.js and npm](https://nodejs.org/) installed on your machine.
 
-Discover new recipes, explore diverse cuisines, and make informed choices based on dietary needs and preferences.
+### Running the App
+1. Install the dependencies:
+```bash
+npm install
 
-#### Simplify meal planning
 
-Get personalized recipe recommendations tailored to your pantry and preferences, eliminating the stress of mealtime decisions.
+2. Start the Expo server:
 
-## Key Features
+```bash
+npx expo start
 
-Barcode scanner: Easily add items to your digital pantry by scanning barcodes.
-Multi-device syncing: Access your pantry and shopping list from your tablet and a handy display on your shopping bag.
+```
 
-## Set up
+3. Press `i` to open in an iOS simulator, or scan the generated QR code with the Expo Go app on your physical device.
 
-1. Install dependencies (Simulating on iPad Air M2 11-inch). First make sure you have npm downloaded.
+## 🎨 Assets & Credits
 
-   ```bash
-    npm install
-    npx expo start
-    [press i or scan the barcode with expo go]
-   ```
+* Navigation icons provided by **Expo Vector Icons**.
+* The Pantry Pal Logo was designed using a **Canva template**.
 
-## Assets
-
-Using expo vector icons for navigation icons
-Pantry Pal Logo was made with Canva template
-
-## Others
